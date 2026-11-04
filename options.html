@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfmark settings</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="options.css">
+</head>
+<body>
+  <main class="wrap">
+    <div class="brand row">
+      <img src="icons/icon48.png" width="26" height="26" alt="">
+      <span class="wordmark">Shelfmark settings</span>
+    </div>
+
+    <section>
+      <h2>Auto-sort</h2>
+      <label class="row"><input type="checkbox" id="autoOrganize"> Sort new bookmarks into topic folders automatically</label>
+      <div id="rulesBox">
+        <p class="muted">Rules: a bookmark goes to the first folder whose domain or keyword matches.</p>
+        <table id="rulesTable">
+          <thead><tr><th>Folder</th><th>Domains</th><th>Keywords</th><th></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <button id="addRule">+ Add rule</button>
+        <button id="resetRules" class="linklike">Reset to defaults</button>
+      </div>
+    </section>
+
+    <section>
+      <h2>Reminders</h2>
+      <label class="row"><input type="checkbox" id="remindersEnabled"> Remind me about bookmarks I never opened</label>
+      <div class="grid">
+        <label>Forgotten after <input type="number" id="staleDays" min="1" max="365"> days</label>
+        <label>Remind at <input type="number" id="reminderHour" min="0" max="23"> :00</label>
+        <label>Show at most <input type="number" id="maxPerReminder" min="1" max="10"> per reminder</label>
+      </div>
+    </section>
+
+    <section>
+      <h2>Page index</h2>
+      <p class="muted" id="indexStatus"></p>
+      <div class="row">
+        <button id="reindex">Index all my bookmarks now</button>
+        <button id="clearIndex" class="danger">Clear the index</button>
+      </div>
+    </section>
+
+    <div class="savebar">
+      <button id="save" class="primary">Save settings</button>
+      <span id="saveMsg" class="muted"></span>
+    </div>
+  </main>
+
+  <script src="lib/compat.js"></script>
+  <script src="lib/classify.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="options.js"></script>
+</body>
+</html>
