@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shelfmark</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="manager.css">
+</head>
+<body>
+  <div class="shell">
+    <aside class="side">
+      <div class="brand row">
+        <img src="icons/icon48.png" width="26" height="26" alt="">
+        <span class="wordmark">Shelfmark</span>
+      </div>
+      <nav>
+        <a href="#forgotten" data-view="forgotten" class="navlink">Forgotten</a>
+        <a href="#search" data-view="search" class="navlink">Search inside pages</a>
+        <a href="#topics" data-view="topics" class="navlink">Topics</a>
+      </nav>
+      <div class="sidefoot">
+        <div id="sideStats" class="muted"></div>
+        <a href="options.html" id="settingsLink">Settings</a>
+      </div>
+    </aside>
+
+    <main class="main">
+      <section id="view-forgotten" class="view">
+        <h1>Forgotten saves</h1>
+        <p class="muted">Pages you bookmarked and never opened again. Oldest first.</p>
+        <ul id="forgottenList" class="cards"></ul>
+      </section>
+
+      <section id="view-search" class="view" hidden>
+        <h1>Search inside pages</h1>
+        <p class="muted">Searches the actual text of pages you saved, not just titles. <span id="indexNote"></span></p>
+        <input id="bigSearch" type="search" placeholder="Try a phrase you remember from the page&hellip;" autocomplete="off">
+        <ul id="searchResults" class="cards"></ul>
+      </section>
+
+      <section id="view-topics" class="view" hidden>
+        <h1>Topics</h1>
+        <p class="muted">New bookmarks are sorted here automatically, inside an &ldquo;Auto-sorted&rdquo; folder in Other bookmarks.</p>
+        <div id="topicList"></div>
+        <div class="organizeBox">
+          <button id="organizeNow" class="primary">Sort my existing bookmarks now</button>
+          <span id="organizeStatus" class="muted"></span>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <nav class="mobilebar">
+    <a href="#forgotten" data-view="forgotten">Forgotten</a>
+    <a href="#search" data-view="search">Search</a>
+    <a href="#topics" data-view="topics">Topics</a>
+  </nav>
+
+  <script src="lib/compat.js"></script>
+  <script src="lib/classify.js"></script>
+  <script src="lib/tree.js"></script>
+  <script src="lib/search.js"></script>
+  <script src="lib/remind.js"></script>
+  <script src="lib/store.js"></script>
+  <script src="lib/forgotten.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="manager.js"></script>
+</body>
+</html>
