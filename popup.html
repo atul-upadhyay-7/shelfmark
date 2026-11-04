@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Shelfmark</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="bar">
+    <div class="row">
+      <img src="icons/icon48.png" width="20" height="20" alt="">
+      <span class="wordmark">Shelfmark</span>
+    </div>
+    <button id="gear" class="iconbtn" title="Settings" aria-label="Settings">&#9881;</button>
+  </header>
+
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="Search titles and links&hellip;" autocomplete="off">
+  </div>
+  <ul id="results" class="results" hidden></ul>
+  <div id="searchHint" class="hint" hidden>Press Enter to search inside saved pages</div>
+
+  <section id="forgottenSection">
+    <h2>Forgotten saves</h2>
+    <ul id="forgotten" class="forgotten"></ul>
+    <button id="openManager" class="linkbtn">Review all in Shelfmark &rarr;</button>
+  </section>
+
+  <footer id="stats" class="stats"></footer>
+
+  <script src="lib/compat.js"></script>
+  <script src="lib/remind.js"></script>
+  <script src="demo-data.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
