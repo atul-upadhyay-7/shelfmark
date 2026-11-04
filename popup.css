@@ -1,0 +1,34 @@
+body { width: 360px; min-height: 300px; }
+.bar {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-2);
+}
+.wordmark { font-size: 17px; }
+.iconbtn { border: none; background: none; font-size: 16px; padding: 2px 6px; color: var(--ink-soft); }
+.iconbtn:hover { color: var(--accent-deep); }
+.searchbox { padding: 10px 14px 4px; }
+.searchbox input { width: 100%; }
+.hint { padding: 2px 14px 0; font-size: 12px; color: var(--ink-soft); }
+.results { list-style: none; margin: 4px 0 0; padding: 0; max-height: 220px; overflow-y: auto; }
+.results li { padding: 7px 14px; cursor: pointer; border-top: 1px solid var(--line); }
+.results li:hover { background: var(--paper-2); }
+.results .t { display: block; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.results .u { display: block; font-size: 12px; color: var(--ink-soft); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#forgottenSection { padding: 10px 14px; }
+#forgottenSection h2 { font-size: 14px; margin: 0 0 6px; color: var(--ink-soft); text-transform: none; }
+.forgotten { list-style: none; margin: 0; padding: 0; }
+.forgotten li {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  padding: 6px 0; border-top: 1px solid var(--line); cursor: pointer;
+}
+.forgotten li:hover .t { color: var(--accent-deep); text-decoration: underline; }
+.forgotten .t { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.forgotten .age { font-size: 12px; color: var(--ink-soft); flex-shrink: 0; }
+.linkbtn { border: none; background: none; color: var(--accent-deep); padding: 6px 0 0; }
+.linkbtn:hover { text-decoration: underline; }
+.stats {
+  padding: 8px 14px; font-size: 12px; color: var(--ink-soft);
+  border-top: 1px solid var(--line); background: var(--paper-2);
+}
