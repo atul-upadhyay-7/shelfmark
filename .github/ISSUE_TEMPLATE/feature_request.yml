@@ -1,0 +1,18 @@
+name: Feature request
+description: Suggest something Shelfmark should do.
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What are you trying to do that Shelfmark makes hard today?
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: What you have in mind
+      description: A rough idea is fine. If it needs a server or a login, say so, because Shelfmark stays local.
+    validations:
+      required: false
