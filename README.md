@@ -42,3 +42,12 @@ picking) is plain JavaScript with no browser dependencies and has real tests:
 ```
 node --test tests/*.test.js
 ```
+
+## Contributing
+
+Issues and pull requests are welcome. Start with `CONTRIBUTING.md`, and run the
+tests with `node --test tests/*.test.js` before opening a pull request.
+
+## License
+
+MIT. See `LICENSE`.
