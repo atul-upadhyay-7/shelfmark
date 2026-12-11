@@ -51,3 +51,15 @@ tests with `node --test tests/*.test.js` before opening a pull request.
 ## License
 
 MIT. See `LICENSE`.
+
+## For contributors
+
+Issues and pull requests are welcome, and you do not need permission to ask a
+question.
+
+- [CONTRIBUTING.md](CONTRIBUTING.md): how to run it, what to work on, what a good
+  pull request looks like.
+- [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md): setup, file map, debugging.
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the worker, the pages and the
+  storage fit together.
+- [CHANGELOG.md](CHANGELOG.md): what changed and when.
