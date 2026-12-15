@@ -503,6 +503,9 @@
       const gone = res && Array.isArray(res.removedIds) ? res.removedIds.filter(function (id) { return ids.includes(id); }) : [];
       const failed = ids.length - gone.length;
       if (!gone.length) { note('Could not remove the selected bookmarks. Nothing was changed.'); return; }
+      tagMap = S.tags.forget(tagMap, gone);
+      saveTags();
+      paintTagFilter();
       let message = 'Removed ' + plural(gone.length, 'bookmark', 'bookmarks') + '.';
       if (failed) message += ' Could not remove ' + plural(failed, 'bookmark', 'bookmarks') + '.';
       if (res.cleanupFailed) message += ' The search index could not be updated.';
