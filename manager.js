@@ -65,6 +65,7 @@
     clearTimeout(statsTimer);
     statsTimer = setTimeout(function () {
       S.settle(loadIndexNote(), 'counting indexed pages');
+      S.settle(loadFolders(), 'reading your folders');
     }, delay == null ? 400 : delay);
   }
 
@@ -112,6 +113,8 @@
     const host = hostOf(item.url);
     const li = document.createElement('li');
     li.className = 'card';
+    if (item.id) li.dataset.id = item.id;
+    if (opts.selected) li.classList.add('picked');
     li.style.setProperty('--i', String(Math.min(index, 14)));
 
     const top = document.createElement('div');
@@ -142,6 +145,15 @@
     ttl.appendChild(t);
     ttl.appendChild(hostEl);
 
+    if (opts.onSelect) {
+      const pick = document.createElement('input');
+      pick.type = 'checkbox';
+      pick.className = 'pick';
+      pick.checked = !!opts.selected;
+      pick.setAttribute('aria-label', 'Select ' + (item.title || item.url || 'this bookmark'));
+      pick.addEventListener('change', function () { opts.onSelect(item.id, pick.checked); });
+      top.appendChild(pick);
+    }
     top.appendChild(tile);
     top.appendChild(ttl);
     li.appendChild(top);
@@ -248,6 +260,8 @@
     }
     shown.forEach(function (b, i) {
       list.appendChild(cardEl(b, i, {
+        selected: picked.has(b.id),
+        onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
         onDone: function () { markDone(b); },
         onRemove: function () {
@@ -255,6 +269,7 @@
         }
       }));
     });
+    paintBulk();
   }
 
   async function loadForgotten() {
@@ -278,6 +293,133 @@
   function markDone(b) {
     if (hasApi) S.forgotten.markOpened(b.id).catch(function () {});
   }
+
+  /* ---- picking several at once ---- */
+  /* Nothing here acts on a bookmark until the person presses a button, and
+     removing asks first, because a removed bookmark does not come back. */
+  let picked = new Set();
+  let noteTimer = null;
+
+  function note(text) {
+    const el = $('bulkNote');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
+    clearTimeout(noteTimer);
+    if (text) noteTimer = setTimeout(function () { el.hidden = true; }, 7000);
+  }
+
+  function paintBulk() {
+    const bar = $('bulkBar');
+    if (!bar) return;
+    bar.hidden = picked.size === 0;
+    $('bulkCount').textContent = S.selection.label(picked.size);
+    const shownIds = visibleForgotten().map(function (b) { return b.id; });
+    if ($('selectAll')) {
+      $('selectAll').checked = S.selection.isAll(shownIds, picked);
+      $('selectAll').indeterminate = !$('selectAll').checked && S.selection.isSome(shownIds, picked);
+    }
+    document.querySelectorAll('#forgottenList .card').forEach(function (li) {
+      li.classList.toggle('picked', !!(li.dataset.id && picked.has(li.dataset.id)));
+    });
+    if (picked.size === 0) $('bulkConfirm').hidden = true;
+  }
+
+  function clearPicks() {
+    picked = new Set();
+    paintBulk();
+  }
+
+  function pickedItems() {
+    return forgottenItems.filter(function (b) { return picked.has(b.id); });
+  }
+
+  async function loadFolders() {
+    const sel = $('bulkFolder');
+    if (!sel) return;
+    let folders = [];
+    if (hasApi) {
+      try {
+        const res = await S.p(S.api.runtime.sendMessage, { type: 'folders' });
+        folders = (res && res.folders) || [];
+      } catch (e) { folders = []; }
+    } else {
+      folders = (window.ShelfmarkDemo.topics || []).map(function (t) { return { title: t, count: 0 }; });
+    }
+    const was = sel.value;
+    sel.textContent = '';
+    if (!folders.length) {
+      const opt = document.createElement('option');
+      opt.value = '';
+      opt.textContent = 'No folders yet';
+      sel.appendChild(opt);
+      sel.disabled = true;
+      return;
+    }
+    sel.disabled = false;
+    folders.forEach(function (f) {
+      const opt = document.createElement('option');
+      opt.value = f.title;
+      opt.textContent = f.count ? f.title + ' (' + f.count + ')' : f.title;
+      sel.appendChild(opt);
+    });
+    if (was && folders.some(function (f) { return f.title === was; })) sel.value = was;
+  }
+
+  function afterBulk(goneIds, message) {
+    if (goneIds && goneIds.length) forgottenItems = S.selection.without(forgottenItems, goneIds);
+    clearPicks();
+    paintForgotten();
+    paintStats();
+    refreshStats(0);
+    loadFolders();
+    note(message);
+  }
+
+  if ($('selectAll')) {
+    $('selectAll').addEventListener('change', function () {
+      const on = $('selectAll').checked;
+      visibleForgotten().forEach(function (b) { picked = S.selection.toggle(picked, b.id, on); });
+      paintForgotten();
+    });
+  }
+  $('bulkClear').addEventListener('click', function () { clearPicks(); note(''); });
+  $('bulkConfirmNo').addEventListener('click', function () { $('bulkConfirm').hidden = true; });
+  $('bulkRemove').addEventListener('click', function () {
+    const items = pickedItems();
+    if (!items.length) return;
+    $('bulkConfirmText').textContent = S.selection.confirmLine(items.map(function (b) { return b.title || b.url; }));
+    $('bulkConfirm').hidden = false;
+    $('bulkConfirmYes').focus();
+  });
+  $('bulkConfirmYes').addEventListener('click', async function () {
+    const items = pickedItems();
+    if (!items.length) return;
+    const ids = items.map(function (b) { return b.id; });
+    $('bulkConfirm').hidden = true;
+    let removed = ids.length;
+    if (hasApi) {
+      try {
+        const res = await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids });
+        if (res && typeof res.removed === 'number') removed = res.removed;
+      } catch (e) { note('Could not remove those bookmarks.'); return; }
+    }
+    afterBulk(ids, removed === 1 ? 'Removed 1 bookmark.' : 'Removed ' + removed + ' bookmarks.');
+  });
+  $('bulkMove').addEventListener('click', async function () {
+    const folder = $('bulkFolder').value;
+    const items = pickedItems();
+    if (!folder || !items.length) return;
+    const ids = items.map(function (b) { return b.id; });
+    let moved = ids.length;
+    if (hasApi) {
+      try {
+        const res = await S.p(S.api.runtime.sendMessage, { type: 'moveBookmarks', ids: ids, folder: folder });
+        if (res && typeof res.moved === 'number') moved = res.moved;
+      } catch (e) { note('Could not move those bookmarks.'); return; }
+    }
+    afterBulk([], moved === 1 ? 'Moved 1 bookmark to ' + folder + '.' : 'Moved ' + moved + ' bookmarks to ' + folder + '.');
+  });
 
   function syncClearButtons() {
     $('filterClear').hidden = !$('filterText').value;
@@ -908,6 +1050,7 @@
   }
 
   S.settle(loadIndexNote(), 'counting indexed pages');
+  S.settle(loadFolders(), 'reading your folders');
   S.settle(route(), 'showing the first view');
 })();
 
