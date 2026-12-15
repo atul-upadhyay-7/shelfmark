@@ -78,7 +78,7 @@
   }
 
   function show(view) {
-    ['forgotten', 'search', 'topics', 'duplicates', 'transfer'].forEach(function (v) {
+    ['forgotten', 'search', 'topics', 'duplicates', 'transfer', 'insights'].forEach(function (v) {
       $('view-' + v).hidden = v !== view;
     });
     document.querySelectorAll('.navlink, .mobilebar a').forEach(function (a) {
@@ -99,6 +99,7 @@
     if (r.view === 'forgotten') S.settle(loadForgotten(), 'loading forgotten bookmarks');
     if (r.view === 'topics') S.settle(loadTopics(), 'loading topics');
     if (r.view === 'duplicates') S.settle(loadDuplicates(), 'looking for duplicate bookmarks');
+    if (r.view === 'insights') S.settle(loadInsights(), 'reading your shelf');
     if (r.view === 'search') {
       const q = r.params.get('q') || '';
       $('bigSearch').value = q;
@@ -778,6 +779,90 @@
     });
   }
 
+  /* ---- insights ---- */
+  function barRow(label, count, max) {
+    const li = document.createElement('li');
+    const name = document.createElement('span');
+    name.className = 'barlabel';
+    name.textContent = label;
+    const track = document.createElement('span');
+    track.className = 'bartrack';
+    const fill = document.createElement('span');
+    fill.className = 'barfill';
+    fill.style.width = S.insights.pct(count, max) + '%';
+    track.appendChild(fill);
+    const num = document.createElement('span');
+    num.className = 'barcount mono';
+    num.textContent = count;
+    li.appendChild(name);
+    li.appendChild(track);
+    li.appendChild(num);
+    return li;
+  }
+
+  function statCard(label, value) {
+    const box = document.createElement('div');
+    box.className = 'statcard';
+    const v = document.createElement('strong');
+    v.textContent = value;
+    const l = document.createElement('span');
+    l.textContent = label;
+    box.appendChild(v);
+    box.appendChild(l);
+    return box;
+  }
+
+  async function loadInsights() {
+    const shelf = await currentShelf();
+    const s = S.insights.summarise(shelf);
+    let folders = [];
+    let indexed = 0;
+    let failures = 0;
+    if (hasApi) {
+      try {
+        const f = await S.p(S.api.runtime.sendMessage, { type: 'folders' });
+        folders = (f && f.folders) || [];
+      } catch (e) { folders = []; }
+      try {
+        const state = await S.p(S.api.runtime.sendMessage, { type: 'getState' });
+        indexed = state.indexed || 0;
+        failures = (state.indexFailures || []).length;
+      } catch (e) { /* the numbers that matter still render */ }
+    }
+    $('insightsCount').textContent = plural(s.total, 'page', 'pages');
+
+    const totals = $('insightTotals');
+    totals.textContent = '';
+    totals.appendChild(statCard('pages saved', s.total));
+    totals.appendChild(statCard('sites', s.hosts));
+    totals.appendChild(statCard('topics in use', folders.length));
+    totals.appendChild(statCard('pages searchable', indexed));
+
+    const ages = $('insightAges');
+    ages.textContent = '';
+    const buckets = S.insights.ageBuckets(shelf);
+    const maxAge = Math.max.apply(null, buckets.map(function (b) { return b.count; }));
+    buckets.forEach(function (b) { ages.appendChild(barRow(b.label, b.count, maxAge)); });
+
+    const hosts = $('insightHosts');
+    hosts.textContent = '';
+    const top = S.insights.topHosts(shelf, 6);
+    const maxHost = top.length ? top[0].count : 0;
+    if (!top.length) hosts.appendChild(emptyEl('No sites yet.', 'Save a page and it shows up here.'));
+    top.forEach(function (h) { hosts.appendChild(barRow(h.host, h.count, maxHost)); });
+
+    const topics = $('insightTopics');
+    topics.textContent = '';
+    const maxTopic = folders.length ? folders[0].count : 0;
+    if (!folders.length) topics.appendChild(emptyEl('No topics yet.', 'Run "Sort my existing bookmarks now" and this fills in.'));
+    folders.forEach(function (f) { topics.appendChild(barRow(f.title, f.count, maxTopic)); });
+
+    const note = [];
+    if (s.total) note.push(s.overAYear ? s.overAYear + ' of these were saved over a year ago.' : 'Nothing here is over a year old.');
+    if (failures) note.push(failures + ' ' + (failures === 1 ? 'page' : 'pages') + ' did not index; the search view lists them with the reason.');
+    $('insightNote').textContent = note.join(' ');
+  }
+
   /* ---- import and export ---- */
   function transferNote(text) {
     const el = $('transferNote');
@@ -1217,6 +1302,7 @@
     { label: 'Go to Topics', hint: 'View', run: function () { location.hash = '#topics'; } },
     { label: 'Show duplicate bookmarks', hint: 'View', run: function () { location.hash = '#duplicates'; } },
     { label: 'Import or export bookmarks', hint: 'View', run: function () { location.hash = '#transfer'; } },
+    { label: 'Show insights about my shelf', hint: 'View', run: function () { location.hash = '#insights'; } },
     { label: 'Sort my existing bookmarks now', hint: 'Action', run: function () {
         location.hash = '#topics';
         setTimeout(function () { const b = $('organizeNow'); if (b) b.click(); }, 200);
