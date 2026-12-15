@@ -165,6 +165,22 @@
       li.appendChild(snip);
     }
 
+    if (opts.tags && opts.tags.length) {
+      const row = document.createElement('div');
+      row.className = 'tagrow';
+      opts.tags.forEach(function (tag) {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'tagchip small';
+        chip.textContent = tag;
+        chip.title = 'Remove the tag ' + tag;
+        chip.setAttribute('aria-label', 'Remove the tag ' + tag + ' from ' + (item.title || item.url || 'this bookmark'));
+        chip.addEventListener('click', function () { if (opts.onUntag) opts.onUntag(item.id, tag); });
+        row.appendChild(chip);
+      });
+      li.appendChild(row);
+    }
+
     const meta = document.createElement('div');
     meta.className = 'cardmeta';
     if (item.dateAdded) {
@@ -197,6 +213,33 @@
         done.setAttribute('aria-label', 'Mark as opened: ' + (item.title || item.url));
         done.addEventListener('click', function () { opts.onDone(); li.remove(); updateForgottenCount(); });
         acts.appendChild(done);
+      }
+      if (opts.onTag) {
+        const tagBtn = document.createElement('button');
+        tagBtn.type = 'button';
+        tagBtn.className = 'ghost';
+        tagBtn.textContent = 'Tag';
+        tagBtn.addEventListener('click', function () {
+          const wrap = document.createElement('span');
+          wrap.className = 'taginput';
+          const input = document.createElement('input');
+          input.type = 'text';
+          input.placeholder = 'tag name';
+          input.setAttribute('aria-label', 'Tag ' + (item.title || item.url || 'this bookmark'));
+          const commit = function () {
+            const value = input.value;
+            if (value && value.trim() && opts.onTag) opts.onTag(item.id, value);
+          };
+          input.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); commit(); }
+            if (e.key === 'Escape') { e.preventDefault(); wrap.remove(); }
+          });
+          input.addEventListener('blur', commit);
+          wrap.appendChild(input);
+          acts.replaceChild(wrap, tagBtn);
+          input.focus();
+        });
+        acts.appendChild(tagBtn);
       }
       if (opts.onRemove) {
         const del = document.createElement('button');
@@ -232,7 +275,7 @@
   }
 
   function visibleForgotten() {
-    return forgottenItems.filter(matchesFilter);
+    return S.tags.filterByTag(forgottenItems.filter(matchesFilter), tagMap, tagFilter);
   }
 
   function updateForgottenCount() {
@@ -261,6 +304,9 @@
     shown.forEach(function (b, i) {
       list.appendChild(cardEl(b, i, {
         selected: picked.has(b.id),
+        tags: S.tags.tagsFor(tagMap, b.id),
+        onTag: function (id, tag) { setTag(id, tag); },
+        onUntag: function (id, tag) { dropTag(id, tag); },
         onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
         onDone: function () { markDone(b); },
@@ -268,6 +314,9 @@
           if (hasApi) {
             try { await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: [b.id] }); } catch (e) {}
           }
+          tagMap = S.tags.forget(tagMap, [b.id]);
+          saveTags();
+          paintTagFilter();
           afterBulk([b.id], 'Removed 1 bookmark.');
         }
       }));
@@ -295,6 +344,62 @@
 
   function markDone(b) {
     if (hasApi) S.forgotten.markOpened(b.id).catch(function () {});
+  }
+
+  /* ---- tags ---- */
+  let tagMap = {};
+  let tagFilter = '';
+
+  async function loadTags() {
+    if (!hasApi) { tagMap = (window.ShelfmarkDemo && window.ShelfmarkDemo.tags) || {}; return; }
+    try {
+      const data = await S.p(S.api.storage.local.get, 'tags');
+      tagMap = (data && data.tags) || {};
+    } catch (e) { tagMap = {}; }
+  }
+
+  async function saveTags() {
+    if (!hasApi) return;
+    try { await S.p(S.api.storage.local.set, { tags: tagMap }); } catch (e) {}
+  }
+
+  function setTag(id, tag) {
+    const clean = S.tags.normalize(tag);
+    if (!clean) return;
+    tagMap = S.tags.addTag(tagMap, id, clean);
+    saveTags();
+    paintTagFilter();
+    paintForgotten();
+    note('Tagged with ' + clean + '.');
+  }
+
+  function dropTag(id, tag) {
+    tagMap = S.tags.removeTag(tagMap, id, tag);
+    saveTags();
+    paintTagFilter();
+    paintForgotten();
+  }
+
+  function paintTagFilter() {
+    const host = $('tagFilter');
+    if (!host) return;
+    const list = S.tags.allTags(tagMap);
+    host.textContent = '';
+    host.hidden = list.length === 0;
+    if (!list.length) { tagFilter = ''; return; }
+    list.forEach(function (t) {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'tagchip' + (tagFilter === t.tag ? ' on' : '');
+      chip.setAttribute('aria-pressed', tagFilter === t.tag ? 'true' : 'false');
+      chip.textContent = t.tag + ' ' + t.count;
+      chip.addEventListener('click', function () {
+        tagFilter = tagFilter === t.tag ? '' : t.tag;
+        paintTagFilter();
+        paintForgotten();
+      });
+      host.appendChild(chip);
+    });
   }
 
   /* ---- picking several at once ---- */
@@ -407,6 +512,9 @@
         if (res && typeof res.removed === 'number') removed = res.removed;
       } catch (e) { note('Could not remove those bookmarks.'); return; }
     }
+    tagMap = S.tags.forget(tagMap, ids);
+    saveTags();
+    paintTagFilter();
     afterBulk(ids, removed === 1 ? 'Removed 1 bookmark.' : 'Removed ' + removed + ' bookmarks.');
   });
   $('bulkMove').addEventListener('click', async function () {
@@ -1054,6 +1162,7 @@
 
   S.settle(loadIndexNote(), 'counting indexed pages');
   S.settle(loadFolders(), 'reading your folders');
+  S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
   S.settle(route(), 'showing the first view');
 })();
 
