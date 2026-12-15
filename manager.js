@@ -94,6 +94,7 @@
   async function route() {
     const r = parseHash();
     show(r.view);
+    note('');
     refreshStats(0);
     if (r.view === 'forgotten') S.settle(loadForgotten(), 'loading forgotten bookmarks');
     if (r.view === 'topics') S.settle(loadTopics(), 'loading topics');
@@ -395,6 +396,7 @@
       chip.textContent = t.tag + ' ' + t.count;
       chip.addEventListener('click', function () {
         tagFilter = tagFilter === t.tag ? '' : t.tag;
+        note('');
         paintTagFilter();
         paintForgotten();
       });
@@ -650,6 +652,7 @@
     S.settle(renderSearchIdle(), 'clearing the search');
     $('bigSearch').focus();
   });
+
 
   async function loadIndexNote() {
     let indexed = 0, total = 0, failures = [], summary = null;
