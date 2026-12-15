@@ -641,6 +641,7 @@
   let deb = null;
   $('bigSearch').addEventListener('input', function () {
     syncClearButtons();
+    paintSearches();
     clearTimeout(deb);
     const q = $('bigSearch').value.trim();
     if (!q) { searchToken++; S.settle(renderSearchIdle(), 'clearing the search'); return; }
@@ -653,6 +654,69 @@
     $('bigSearch').focus();
   });
 
+  /* ---- saved searches ---- */
+  let savedSearches = [];
+
+  async function loadSearches() {
+    if (!hasApi) { savedSearches = []; return; }
+    try {
+      const data = await S.p(S.api.storage.local.get, 'searches');
+      savedSearches = (data && data.searches) || [];
+    } catch (e) { savedSearches = []; }
+  }
+
+  async function saveSearches() {
+    if (!hasApi) return;
+    try { await S.p(S.api.storage.local.set, { searches: savedSearches }); } catch (e) {}
+  }
+
+  function paintSearches() {
+    const host = $('savedSearches');
+    if (!host) return;
+    const typed = ($('bigSearch').value || '').trim();
+    if ($('saveSearch')) $('saveSearch').hidden = !typed || S.searches.has(savedSearches, typed);
+    host.textContent = '';
+    host.hidden = savedSearches.length === 0;
+    savedSearches.forEach(function (item) {
+      const wrap = document.createElement('span');
+      wrap.className = 'searchchip';
+      const run = document.createElement('button');
+      run.type = 'button';
+      run.className = 'q';
+      run.textContent = S.searches.label(item);
+      run.addEventListener('click', function () {
+        $('bigSearch').value = item.q;
+        syncClearButtons();
+        note('');
+        S.settle(runSearch(item.q), 'searching');
+        paintSearches();
+      });
+      const forget = document.createElement('button');
+      forget.type = 'button';
+      forget.className = 'x';
+      forget.textContent = '\u00d7';
+      forget.setAttribute('aria-label', 'Forget the saved search ' + item.q);
+      forget.addEventListener('click', function () {
+        savedSearches = S.searches.remove(savedSearches, item.q);
+        saveSearches();
+        paintSearches();
+      });
+      wrap.appendChild(run);
+      wrap.appendChild(forget);
+      host.appendChild(wrap);
+    });
+  }
+
+  if ($('saveSearch')) {
+    $('saveSearch').addEventListener('click', function () {
+      const q = ($('bigSearch').value || '').trim();
+      if (!q) return;
+      savedSearches = S.searches.add(savedSearches, q);
+      saveSearches();
+      paintSearches();
+      note('Saved that search.');
+    });
+  }
 
   async function loadIndexNote() {
     let indexed = 0, total = 0, failures = [], summary = null;
@@ -1166,6 +1230,7 @@
   S.settle(loadIndexNote(), 'counting indexed pages');
   S.settle(loadFolders(), 'reading your folders');
   S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
+  S.settle(loadSearches().then(function () { paintSearches(); }), 'reading your saved searches');
   S.settle(route(), 'showing the first view');
 })();
 
