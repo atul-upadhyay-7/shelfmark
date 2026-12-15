@@ -374,6 +374,70 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return true;
   }
 
+  if (msg.type === 'folders') {
+    (async function () {
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const other = S.tree.findOtherRoot(treeRes);
+        const parent = other && S.tree.findChildFolder(other, PARENT_FOLDER);
+        const folders = ((parent && parent.children) || [])
+          .filter(function (n) { return !n.url; })
+          .map(function (n) {
+            const kids = n.children || [];
+            return { title: n.title || '', count: kids.filter(function (c) { return c.url; }).length };
+          })
+          .sort(function (a, b) { return b.count - a.count || a.title.localeCompare(b.title); });
+        sendResponse({ folders: folders });
+      } catch (e) { sendResponse({ folders: [], error: String(e) }); }
+    })();
+    return true;
+  }
+
+  // Moving a hand-picked set into a folder the person chose, not the one the
+  // classifier would pick, so this does not go through organizeBookmark.
+  if (msg.type === 'moveBookmarks') {
+    (async function () {
+      const ids = Array.isArray(msg.ids) ? msg.ids : [];
+      const folder = String(msg.folder || '');
+      if (!ids.length || !folder) { sendResponse({ moved: 0 }); return; }
+      let moved = 0;
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const other = S.tree.findOtherRoot(treeRes);
+        if (!other) { sendResponse({ moved: 0, error: 'no Other bookmarks folder' }); return; }
+        const targetId = await ensureFolderPath(other.id, [PARENT_FOLDER, folder]);
+        for (let i = 0; i < ids.length; i++) {
+          try {
+            await p(api.bookmarks.move, ids[i], { parentId: targetId });
+            moved += 1;
+          } catch (e) { /* one gone bookmark must not stop the rest */ }
+        }
+        sendResponse({ moved: moved, folder: folder });
+      } catch (e) { sendResponse({ moved: moved, error: String(e) }); }
+    })();
+    return true;
+  }
+
+  if (msg.type === 'removeBookmarks') {
+    (async function () {
+      const ids = Array.isArray(msg.ids) ? msg.ids : [];
+      let removed = 0;
+      for (let i = 0; i < ids.length; i++) {
+        try {
+          await p(api.bookmarks.remove, ids[i]);
+          removed += 1;
+        } catch (e) { /* already gone */ }
+      }
+      try {
+        const meta = await S.forgotten.loadMeta();
+        ids.forEach(function (id) { delete meta[id]; });
+        await S.forgotten.saveMeta(meta);
+      } catch (e) { /* the reminder record is not worth failing the removal for */ }
+      sendResponse({ removed: removed });
+    })();
+    return true;
+  }
+
   if (msg.type === 'undoSort') {
     (async function () {
       try {
