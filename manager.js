@@ -370,7 +370,7 @@
     paintForgotten();
     paintStats();
     refreshStats(0);
-    loadFolders();
+    S.settle(loadFolders(), 'reading your folders');
     note(message);
   }
 
