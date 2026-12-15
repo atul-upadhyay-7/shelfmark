@@ -17,8 +17,20 @@ async function page(url) {
   const res = await fetch(url, { headers });
   if (!res.ok) throw new Error(url + ' answered ' + res.status);
   const link = res.headers.get('link') || '';
-  const next = /<([^>]+)>;\s*rel="next"/.exec(link);
-  return { rows: await res.json(), next: next ? next[1] : null };
+  let next = null;
+  for (const part of link.split(',')) {
+    const [address, relation] = part.trim().split('>;', 2);
+    if (relation && relation.trim() === 'rel="next"' && address.startsWith('<')) {
+      const candidate = new URL(address.slice(1));
+      if (candidate.origin !== 'https://api.github.com' || candidate.pathname !== new URL(url).pathname) {
+        throw new Error('GitHub pagination returned an unexpected URL');
+      }
+      next = candidate.href;
+      break;
+    }
+  }
+  return { rows: await res.json(), next: next };
+
 }
 
 async function all(url) {
