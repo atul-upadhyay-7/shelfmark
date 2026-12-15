@@ -103,6 +103,7 @@
       const q = r.params.get('q') || '';
       $('bigSearch').value = q;
       syncClearButtons();
+      paintSearches();
       if (q) S.settle(runSearch(q), 'searching');
       else S.settle(renderSearchIdle(), 'clearing the search');
     }
@@ -286,7 +287,7 @@
         del.className = 'ghost danger';
         del.textContent = 'Remove';
         del.setAttribute('aria-label', 'Remove bookmark: ' + (item.title || item.url));
-        del.addEventListener('click', function () { opts.onRemove(); li.remove(); updateForgottenCount(); });
+        del.addEventListener('click', opts.onRemove);
         acts.appendChild(del);
       }
       li.appendChild(acts);
@@ -352,17 +353,7 @@
         onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
         onDone: function () { markDone(b); },
-        onRemove: async function () {
-          if (hasApi) {
-            try { await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: [b.id] }); } catch (e) {}
-          }
-          tagMap = S.tags.forget(tagMap, [b.id]);
-          saveTags();
-          noteMap = S.notes.forget(noteMap, [b.id]);
-          saveNotes();
-          paintTagFilter();
-          afterBulk([b.id], 'Removed 1 bookmark.');
-        }
+        onRemove: function () { S.settle(removePicked([b.id]), 'removing the bookmark'); }
       }));
     });
     paintBulk();
@@ -409,7 +400,7 @@
   function setNote(id, text) {
     const had = S.notes.has(noteMap, id);
     noteMap = S.notes.set(noteMap, id, text);
-    saveNotes();
+    S.settle(saveNotes(), 'saving notes');
     paintForgotten();
     const now = S.notes.has(noteMap, id);
     if (!now && had) note('Note removed.');
@@ -437,7 +428,7 @@
     const clean = S.tags.normalize(tag);
     if (!clean) return;
     tagMap = S.tags.addTag(tagMap, id, clean);
-    saveTags();
+    S.settle(saveTags(), 'saving tags');
     paintTagFilter();
     paintForgotten();
     note('Tagged with ' + clean + '.');
@@ -445,7 +436,7 @@
 
   function dropTag(id, tag) {
     tagMap = S.tags.removeTag(tagMap, id, tag);
-    saveTags();
+    S.settle(saveTags(), 'saving tags');
     paintTagFilter();
     paintForgotten();
   }
@@ -551,7 +542,7 @@
     paintForgotten();
     paintStats();
     refreshStats(0);
-    loadFolders();
+    S.settle(loadFolders(), 'reading your folders');
     note(message);
   }
 
@@ -571,24 +562,33 @@
     $('bulkConfirm').hidden = false;
     $('bulkConfirmYes').focus();
   });
-  $('bulkConfirmYes').addEventListener('click', async function () {
-    const items = pickedItems();
-    if (!items.length) return;
-    const ids = items.map(function (b) { return b.id; });
+  let removing = false;
+  async function removePicked(ids) {
+    if (removing || !ids.length) return;
+    removing = true;
+    try {
+      const res = hasApi ? await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids }) : { removedIds: ids };
+      const gone = res && Array.isArray(res.removedIds) ? res.removedIds.filter(function (id) { return ids.includes(id); }) : [];
+      const failed = ids.length - gone.length;
+      if (!gone.length) { note('Could not remove the selected bookmarks. Nothing was changed.'); return; }
+      tagMap = S.tags.forget(tagMap, gone);
+      S.settle(saveTags(), 'saving tags');
+      noteMap = S.notes.forget(noteMap, gone);
+      S.settle(saveNotes(), 'saving notes');
+      paintTagFilter();
+      let message = 'Removed ' + plural(gone.length, 'bookmark', 'bookmarks') + '.';
+      if (failed) message += ' Could not remove ' + plural(failed, 'bookmark', 'bookmarks') + '.';
+      if (res.cleanupFailed) message += ' The search index could not be updated.';
+      afterBulk(gone, message);
+    } catch (e) {
+      note('Could not confirm which bookmarks were removed. Reopen this view to check.');
+    } finally { removing = false; }
+  }
+
+  $('bulkConfirmYes').addEventListener('click', function () {
+    const ids = pickedItems().map(function (b) { return b.id; });
     $('bulkConfirm').hidden = true;
-    let removed = ids.length;
-    if (hasApi) {
-      try {
-        const res = await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids });
-        if (res && typeof res.removed === 'number') removed = res.removed;
-      } catch (e) { note('Could not remove those bookmarks.'); return; }
-    }
-    tagMap = S.tags.forget(tagMap, ids);
-    saveTags();
-    noteMap = S.notes.forget(noteMap, ids);
-    saveNotes();
-    paintTagFilter();
-    afterBulk(ids, removed === 1 ? 'Removed 1 bookmark.' : 'Removed ' + removed + ' bookmarks.');
+    S.settle(removePicked(ids), 'removing the selected bookmarks');
   });
   $('bulkMove').addEventListener('click', async function () {
     const folder = $('bulkFolder').value;
@@ -676,8 +676,8 @@
   }
 
   let docsCache = null;
-  async function allDocs() {
-    if (docsCache) return docsCache;
+  async function allDocs(fresh) {
+    if (!fresh && docsCache) return docsCache;
     if (hasApi) {
       try { docsCache = await S.store.getAllPages(); } catch (e) { docsCache = []; }
     } else {
@@ -690,7 +690,7 @@
   async function runSearch(query) {
     const out = $('searchResults');
     const token = ++searchToken;
-    const docs = await allDocs();
+    const docs = await allDocs(true);
     if (token !== searchToken) return;
     const hits = S.search.searchDocs(docs, query, 50);
     out.innerHTML = '';
@@ -721,6 +721,9 @@
   $('searchClear').addEventListener('click', function () {
     $('bigSearch').value = '';
     syncClearButtons();
+    searchToken++;
+    clearTimeout(deb);
+    paintSearches();
     S.settle(renderSearchIdle(), 'clearing the search');
     $('bigSearch').focus();
   });
@@ -769,7 +772,7 @@
       forget.setAttribute('aria-label', 'Forget the saved search ' + item.q);
       forget.addEventListener('click', function () {
         savedSearches = S.searches.remove(savedSearches, item.q);
-        saveSearches();
+        S.settle(saveSearches(), 'saving searches');
         paintSearches();
       });
       wrap.appendChild(run);
@@ -783,7 +786,7 @@
       const q = ($('bigSearch').value || '').trim();
       if (!q) return;
       savedSearches = S.searches.add(savedSearches, q);
-      saveSearches();
+      S.settle(saveSearches(), 'saving searches');
       paintSearches();
       note('Saved that search.');
     });
@@ -810,7 +813,7 @@
     const note = indexed + ' of ' + total + ' bookmarks indexed.';
     $('indexNote').textContent = summary && summary.count ? note + ' ' + summary.message + '.' : note;
     renderIndexFailures(failures);
-    $('sideStats').textContent = indexed + ' pages searchable';
+    $('sideStats').textContent = plural(indexed, 'page', 'pages') + ' searchable';
   }
 
   /* The pages that did not make it, named, so a person can see which ones and
@@ -1294,15 +1297,16 @@
   }
   if (hasApi && S.api.runtime && S.api.runtime.onMessage) {
     S.api.runtime.onMessage.addListener(function (msg) {
-      if (msg && msg.type === 'stateChanged') refreshStats();
+      if (msg && msg.type === 'stateChanged') { docsCache = null; refreshStats(); }
     });
   }
 
   S.settle(loadIndexNote(), 'counting indexed pages');
   S.settle(loadFolders(), 'reading your folders');
-  S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
-  S.settle(loadSearches().then(function () { paintSearches(); }), 'reading your saved searches');
-  S.settle(loadNotes(), 'reading your notes');
-  S.settle(route(), 'showing the first view');
+  const ready = Promise.all([loadTags(), loadSearches(), loadNotes()]);
+  S.settle(ready.then(function () {
+    paintTagFilter();
+    paintSearches();
+    return route();
+  }), 'showing the first view');
 })();
-
