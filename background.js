@@ -445,6 +445,36 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return true;
   }
 
+  // Importing goes through the same creation path as a save, so what comes in
+  // gets sorted and indexed like anything else.
+  if (msg.type === 'importBookmarks') {
+    (async function () {
+      const items = Array.isArray(msg.items) ? msg.items : [];
+      let added = 0;
+      let skipped = 0;
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const seen = {};
+        S.tree.allBookmarks(treeRes).forEach(function (b) {
+          if (b && b.url) seen[b.url.toLowerCase()] = true;
+        });
+        const other = S.tree.findOtherRoot(treeRes);
+        for (let i = 0; i < items.length; i++) {
+          const url = String((items[i] && items[i].url) || '');
+          const title = String((items[i] && items[i].title) || url);
+          if (!url || seen[url.toLowerCase()]) { skipped += 1; continue; }
+          try {
+            await p(api.bookmarks.create, { title: title, url: url, parentId: other ? other.id : undefined });
+            seen[url.toLowerCase()] = true;
+            added += 1;
+          } catch (e) { skipped += 1; }
+        }
+        sendResponse({ added: added, skipped: skipped });
+      } catch (e) { sendResponse({ added: added, skipped: skipped, error: String(e) }); }
+    })();
+    return true;
+  }
+
   if (msg.type === 'undoSort') {
     (async function () {
       try {
