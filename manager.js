@@ -360,7 +360,7 @@
     const clean = S.tags.normalize(tag);
     if (!clean) return;
     tagMap = S.tags.addTag(tagMap, id, clean);
-    saveTags();
+    S.settle(saveTags(), 'saving tags');
     paintTagFilter();
     paintForgotten();
     note('Tagged with ' + clean + '.');
@@ -368,7 +368,7 @@
 
   function dropTag(id, tag) {
     tagMap = S.tags.removeTag(tagMap, id, tag);
-    saveTags();
+    S.settle(saveTags(), 'saving tags');
     paintTagFilter();
     paintForgotten();
   }
@@ -474,7 +474,7 @@
     paintForgotten();
     paintStats();
     refreshStats(0);
-    loadFolders();
+    S.settle(loadFolders(), 'reading your folders');
     note(message);
   }
 
@@ -504,7 +504,7 @@
       const failed = ids.length - gone.length;
       if (!gone.length) { note('Could not remove the selected bookmarks. Nothing was changed.'); return; }
       tagMap = S.tags.forget(tagMap, gone);
-      saveTags();
+      S.settle(saveTags(), 'saving tags');
       paintTagFilter();
       let message = 'Removed ' + plural(gone.length, 'bookmark', 'bookmarks') + '.';
       if (failed) message += ' Could not remove ' + plural(failed, 'bookmark', 'bookmarks') + '.';
