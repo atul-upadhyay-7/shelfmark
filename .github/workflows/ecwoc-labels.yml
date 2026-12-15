@@ -165,13 +165,18 @@ jobs:
               if (!['opened', 'reopened'].includes(action)) return [];
               const text = slice(body);
               // What the person ticked is theirs, including the accessibility box,
-              // which no form can set. apply() still skips anything already there.
-              const ticked = typesFromBody(text);
-              if (ticked.size) return [...ticked];
-              // A guess never lands beside a type the issue already carries.
-              if (existing && existing.size) return [];
+              // which no form can set. A ticked type is dropped when the issue
+              // already carries one, so a form label or a maintainer's label is
+              // never joined by a second, conflicting type. Everything else they
+              // ticked is kept, and apply() still skips anything already there.
+              const ticked = [...typesFromBody(text)];
+              const tickedTypes = ticked.filter((label) => TYPE_LABELS.includes(label));
+              const tickedOthers = ticked.filter((label) => !TYPE_LABELS.includes(label));
+              const hasType = !!(existing && existing.size);
+              if (tickedTypes.length) return hasType ? tickedOthers : ticked;
+              if (hasType) return tickedOthers;
               const guess = oneTypeFrom([typesInText(text, BLANK_RULES), typesInText(title, TITLE_RULES)]);
-              return guess ? [guess] : [];
+              return guess ? tickedOthers.concat([guess]) : tickedOthers;
             }
 
             // A pull request that only touches docs, or only touches tests, says
