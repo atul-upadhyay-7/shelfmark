@@ -59,6 +59,14 @@ Shelfmark is not in a browser store yet. Install it from a release:
    turn on Developer mode.
 3. Choose "Load unpacked" and pick the unzipped folder.
 
+**Updating an existing Chrome, Edge or Brave install**
+
+1. Get the new Chrome ZIP from [Releases](../../releases). For v0.2.0 and earlier, check Releases manually; those versions do not have an update button.
+2. Replace the files inside the existing unpacked Shelfmark folder. Do not move the folder, uninstall Shelfmark, or load a second copy.
+3. Open the browser's Extensions page and click Reload on the existing Shelfmark card. Reopen Settings to check the installed version. If Reload is unavailable, restart the browser with the same profile and folder.
+
+From v0.3.0 on, use **Settings → Updates → Check for updates** to find future GitHub ZIPs. It checks on request; it does not install them automatically.
+
 **Firefox**
 
 1. Download `shelfmark-<version>-firefox.zip` from [Releases](../../releases).
