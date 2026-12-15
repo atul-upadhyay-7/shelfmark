@@ -73,3 +73,18 @@ test('a bookmark with no title falls back to its address', () => {
   const rows = X.rows([{ url: 'https://example.com/no-title' }]);
   assert.equal(rows[0].title, 'https://example.com/no-title');
 });
+
+test('URL identity normalizes the hostname without folding the path, query, or fragment', () => {
+  const urls = [
+    'https://example.com/Report?mode=X#A',
+    'https://example.com/report?mode=X#A',
+    'https://example.com/Report?mode=x#A',
+    'https://example.com/Report?mode=X#a'
+  ];
+  const items = urls.map((url, i) => ({ id: String(i), url }));
+  items.push({ id: 'same', url: 'https://EXAMPLE.COM:443/Report?mode=X#A' });
+  assert.equal(X.urlKey(items[0].url), X.urlKey(items.at(-1).url));
+  assert.equal(X.urlKey('https://'), '');
+  assert.deepEqual(X.fromJSON(X.toJSON(items)).bookmarks.map((b) => b.url), urls);
+  assert.deepEqual(X.fromNetscape(X.toNetscape(items)).bookmarks.map((b) => b.url), urls);
+});
