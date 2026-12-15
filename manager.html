@@ -140,12 +140,12 @@
         <div class="viewhead">
           <div>
             <h1 id="h-transfer">Import and export</h1>
-            <p class="muted">Take the shelf out as a file, or bring bookmarks in from another browser. Nothing leaves this machine.</p>
+            <p class="muted">Export your bookmarks to a file or bring them in from another browser. The file is read on this device. Shelfmark may fetch imported pages for search.</p>
           </div>
         </div>
         <div class="transferbox">
           <h2>Export</h2>
-          <p class="muted">JSON keeps bookmarks, tags and notes. HTML is the bookmarks file other browsers read.</p>
+          <p class="muted">JSON includes bookmarks, tags and notes. HTML exports bookmarks only for use in other browsers. Both formats export one row per address without folders.</p>
           <div class="transferacts">
             <button type="button" id="exportJson">Export as JSON</button>
             <button type="button" id="exportHtml">Export as HTML</button>
@@ -153,7 +153,7 @@
         </div>
         <div class="transferbox">
           <h2>Import</h2>
-          <p class="muted">Reads a Shelfmark JSON backup or a bookmarks HTML file. Pages you already have are skipped.</p>
+          <p class="muted">Import a Shelfmark JSON backup or a bookmarks HTML file. Existing addresses are not added again. JSON combines tags and only fills blank notes.</p>
           <div class="transferacts">
             <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" aria-label="Choose a bookmarks file">
             <button type="button" id="importGo" disabled>Import</button>
