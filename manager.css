@@ -1,4 +1,6 @@
 /* Shelfmark manager: a shelf of cards, not a list. */
+/* A hidden element is hidden even when it has its own display rule. */
+[hidden] { display: none !important; }
 .shell { display: flex; min-height: 100vh; }
 
 /* ---------- sidebar ---------- */
@@ -408,4 +410,53 @@ body.pal-open { overflow: hidden; }
 @media (max-width: 560px) {
   .dupcopies li { flex-wrap: wrap; }
   .dupcopies a { flex-basis: 100%; white-space: normal; }
+}
+
+/* ---------- picking several bookmarks at once ---------- */
+.selall {
+  display: inline-flex; align-items: center; gap: 7px;
+  font-size: var(--text-xs); color: var(--ink-soft); cursor: pointer;
+  padding: 0 2px; user-select: none;
+}
+.selall input, .card .pick { accent-color: var(--accent); width: 15px; height: 15px; cursor: pointer; }
+.card .pick { margin: 4px 2px 0 0; flex-shrink: 0; }
+.card.picked {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent), var(--shadow-1);
+}
+.bulkbar {
+  display: flex; align-items: center; gap: var(--s3); flex-wrap: wrap;
+  margin: 0 0 var(--s3);
+  padding: 10px 12px;
+  background: var(--paper-2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  position: sticky; top: 56px; z-index: 4;
+  box-shadow: var(--shadow-1);
+}
+.bulkcount { font-size: var(--text-sm); font-weight: 600; }
+.bulkacts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-left: auto; }
+.bulkacts select {
+  font: inherit; font-size: var(--text-xs);
+  padding: 5px 8px; max-width: 190px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 7px;
+}
+.bulkacts button { padding: 5px 11px; font-size: var(--text-xs); border-radius: 7px; background: var(--card); }
+.bulkconfirm {
+  display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+  width: 100%;
+  margin-top: 4px; padding-top: 10px;
+  border-top: 1px solid var(--line);
+  font-size: var(--text-xs); color: var(--ink-soft);
+}
+.bulkconfirm button { padding: 5px 11px; font-size: var(--text-xs); border-radius: 7px; }
+.bulknote {
+  margin: -4px 0 var(--s3);
+  font-size: var(--text-xs); color: var(--accent-deep);
+}
+@media (max-width: 560px) {
+  .bulkbar { top: 0; }
+  .bulkacts { width: 100%; margin-left: 0; }
+  .bulkacts select { flex: 1; max-width: none; }
 }
