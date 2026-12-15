@@ -51,6 +51,7 @@
     $('statIndexed').textContent = stats.indexed;
     $('statForgotten').textContent = stats.forgotten;
     $('statTopics').textContent = stats.topics;
+    if ($('statTopicsLabel')) $('statTopicsLabel').textContent = stats.topics === 1 ? 'topic' : 'topics';
     $('navForgotten').textContent = stats.forgotten || '';
     $('navIndexed').textContent = stats.indexed || '';
     $('navTopics').textContent = stats.topics || '';
