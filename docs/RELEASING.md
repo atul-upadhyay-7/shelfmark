@@ -25,7 +25,8 @@ generate and no dependencies to install.
    without writing anything.
 6. Tag the commit (`v<version>`) and attach both zips to the GitHub release.
    The install instructions in `README.md` point at those files.
-7. Store listings are a separate, deliberate step. `docs/SUBMITTING.md` covers
+7. Publish only after both ZIPs are attached. Confirm that GitHub serves the files and that Settings can find a published release with the right ZIP for that browser.
+8. Store listings are a separate, deliberate step. `docs/SUBMITTING.md` covers
    what each store asks for.
 
 ## What not to ship
