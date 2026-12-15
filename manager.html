@@ -122,6 +122,10 @@
           <input id="bigSearch" type="search" placeholder="Try a phrase you remember from the page" autocomplete="off" aria-label="Search inside saved pages">
           <button class="clear" id="searchClear" type="button" aria-label="Clear the search" hidden>&times;</button>
         </div>
+        <div class="saverow">
+          <button type="button" class="ghost" id="saveSearch" hidden>Save this search</button>
+          <div class="savedrow" id="savedSearches" role="group" aria-label="Saved searches" hidden></div>
+        </div>
         <ul id="searchResults" class="grid searchgrid"></ul>
       </section>
 
@@ -181,6 +185,7 @@
   <script src="lib/duplicates.js"></script>
   <script src="lib/selection.js"></script>
   <script src="lib/tags.js"></script>
+  <script src="lib/searches.js"></script>
   <script src="lib/search.js"></script>
   <script src="lib/remind.js"></script>
   <script src="lib/store.js"></script>
