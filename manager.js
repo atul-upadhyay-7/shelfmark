@@ -166,6 +166,14 @@
       li.appendChild(snip);
     }
 
+    if (opts.note) {
+      const noteEl = document.createElement('div');
+      noteEl.className = 'note';
+      noteEl.textContent = opts.note;
+      noteEl.title = opts.note;
+      li.appendChild(noteEl);
+    }
+
     if (opts.tags && opts.tags.length) {
       const row = document.createElement('div');
       row.className = 'tagrow';
@@ -242,6 +250,36 @@
         });
         acts.appendChild(tagBtn);
       }
+      if (opts.onNote) {
+        const noteBtn = document.createElement('button');
+        noteBtn.type = 'button';
+        noteBtn.className = 'ghost';
+        noteBtn.textContent = 'Note';
+        noteBtn.addEventListener('click', function () {
+          const box = document.createElement('div');
+          box.className = 'noteedit';
+          const area = document.createElement('textarea');
+          area.rows = 2;
+          area.value = opts.rawNote || '';
+          area.placeholder = 'Why did you save this?';
+          area.setAttribute('aria-label', 'Note on ' + (item.title || item.url || 'this bookmark'));
+          const save = document.createElement('button');
+          save.type = 'button';
+          save.textContent = 'Save note';
+          const cancel = document.createElement('button');
+          cancel.type = 'button';
+          cancel.className = 'ghost';
+          cancel.textContent = 'Cancel';
+          save.addEventListener('click', function () { opts.onNote(item.id, area.value); });
+          cancel.addEventListener('click', function () { box.remove(); });
+          box.appendChild(area);
+          box.appendChild(save);
+          box.appendChild(cancel);
+          li.appendChild(box);
+          area.focus();
+        });
+        acts.appendChild(noteBtn);
+      }
       if (opts.onRemove) {
         const del = document.createElement('button');
         del.type = 'button';
@@ -305,6 +343,9 @@
     shown.forEach(function (b, i) {
       list.appendChild(cardEl(b, i, {
         selected: picked.has(b.id),
+        note: S.notes.has(noteMap, b.id) ? S.notes.preview(S.notes.get(noteMap, b.id)) : '',
+        rawNote: S.notes.get(noteMap, b.id),
+        onNote: function (id, text) { setNote(id, text); },
         tags: S.tags.tagsFor(tagMap, b.id),
         onTag: function (id, tag) { setTag(id, tag); },
         onUntag: function (id, tag) { dropTag(id, tag); },
@@ -317,6 +358,8 @@
           }
           tagMap = S.tags.forget(tagMap, [b.id]);
           saveTags();
+          noteMap = S.notes.forget(noteMap, [b.id]);
+          saveNotes();
           paintTagFilter();
           afterBulk([b.id], 'Removed 1 bookmark.');
         }
@@ -345,6 +388,32 @@
 
   function markDone(b) {
     if (hasApi) S.forgotten.markOpened(b.id).catch(function () {});
+  }
+
+  /* ---- notes ---- */
+  let noteMap = {};
+
+  async function loadNotes() {
+    if (!hasApi) { noteMap = (window.ShelfmarkDemo && window.ShelfmarkDemo.notes) || {}; return; }
+    try {
+      const data = await S.p(S.api.storage.local.get, 'notes');
+      noteMap = (data && data.notes) || {};
+    } catch (e) { noteMap = {}; }
+  }
+
+  async function saveNotes() {
+    if (!hasApi) return;
+    try { await S.p(S.api.storage.local.set, { notes: noteMap }); } catch (e) {}
+  }
+
+  function setNote(id, text) {
+    const had = S.notes.has(noteMap, id);
+    noteMap = S.notes.set(noteMap, id, text);
+    saveNotes();
+    paintForgotten();
+    const now = S.notes.has(noteMap, id);
+    if (!now && had) note('Note removed.');
+    else if (now) note('Note saved.');
   }
 
   /* ---- tags ---- */
@@ -516,6 +585,8 @@
     }
     tagMap = S.tags.forget(tagMap, ids);
     saveTags();
+    noteMap = S.notes.forget(noteMap, ids);
+    saveNotes();
     paintTagFilter();
     afterBulk(ids, removed === 1 ? 'Removed 1 bookmark.' : 'Removed ' + removed + ' bookmarks.');
   });
@@ -1231,6 +1302,7 @@
   S.settle(loadFolders(), 'reading your folders');
   S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
   S.settle(loadSearches().then(function () { paintSearches(); }), 'reading your saved searches');
+  S.settle(loadNotes(), 'reading your notes');
   S.settle(route(), 'showing the first view');
 })();
 
