@@ -163,10 +163,13 @@ jobs:
             // issue is never joined by a second type.
             function decideTypeLabels(action, existing, title, body) {
               if (!['opened', 'reopened'].includes(action)) return [];
-              if (existing && existing.size) return [];
               const text = slice(body);
+              // What the person ticked is theirs, including the accessibility box,
+              // which no form can set. apply() still skips anything already there.
               const ticked = typesFromBody(text);
               if (ticked.size) return [...ticked];
+              // A guess never lands beside a type the issue already carries.
+              if (existing && existing.size) return [];
               const guess = oneTypeFrom([typesInText(text, BLANK_RULES), typesInText(title, TITLE_RULES)]);
               return guess ? [guess] : [];
             }
