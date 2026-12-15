@@ -264,8 +264,11 @@
         onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
         onDone: function () { markDone(b); },
-        onRemove: function () {
-          if (hasApi) { try { S.p(S.api.bookmarks.remove, b.id).catch(function () {}); } catch (e) {} }
+        onRemove: async function () {
+          if (hasApi) {
+            try { await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: [b.id] }); } catch (e) {}
+          }
+          afterBulk([b.id], 'Removed 1 bookmark.');
         }
       }));
     });
