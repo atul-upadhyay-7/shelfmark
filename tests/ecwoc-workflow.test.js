@@ -30,13 +30,14 @@ function extractScript() {
 // payload: the event payload. action: the event action for issue events.
 // files: what a pull request changed, per pull request number.
 // pullRequests: what the commit lookup returns, keyed by commit sha.
-async function run({ payload, action = 'opened', files = {}, pullRequests = {} }) {
+async function run({ payload, action = 'opened', files = {}, pullRequests = {}, lookup }) {
   const calls = [];
   const notices = [];
   const context = { payload: { action, ...payload }, repo: { owner: 'atul-upadhyay-7', repo: 'shelfmark' } };
   const github = {
     rest: {
       issues: {
+        get: async () => ({ data: lookup || context.payload.issue || {} }),
         addLabels: async (args) => { calls.push(args); return {}; }
       },
       pulls: {
@@ -93,15 +94,39 @@ const push = (sha, extra = {}) => ({ ref: 'refs/heads/main', head_commit: { id: 
 
 const cases = [
   // Issues.
-  { name: 'issue form answered yes', payload: issue(issueYes), expect: [['woc-2027']] },
-  { name: 'issue form answered no', payload: issue(issueNo), expect: [[]] },
-  { name: 'issue form left blank', payload: issue('### What happened\n\nSomething'), expect: [[]] },
-  { name: 'issue with the accessibility box ticked', payload: issue(issueYesAccessible), expect: [['accessibility', 'woc-2027']] },
-  { name: 'issue already carrying the marker', payload: issue(issueYes, { labels: [{ name: 'woc-2027' }] }), expect: [[]] },
+  { name: 'issue form answered yes', payload: issue(issueYes, { labels: [{ name: 'bug' }] }), expect: [['woc-2027']] },
+  { name: 'issue form answered no', payload: issue(issueNo, { labels: [{ name: 'bug' }] }), expect: [[]] },
+  { name: 'issue form left blank', payload: issue('### What happened\n\nSomething', { labels: [{ name: 'bug' }] }), expect: [[]] },
+  { name: 'issue with the accessibility box ticked', payload: issue(issueYesAccessible, { labels: [{ name: 'bug' }] }), expect: [['accessibility', 'woc-2027']] },
+  { name: 'issue already carrying the marker', payload: issue(issueYes, { labels: [{ name: 'woc-2027' }, { name: 'bug' }] }), expect: [[]] },
+  { name: 'free-form issue with bug headings', payload: issue('## What happens\n\nThe folder keeps its pages.', { title: 'Deleting a folder leaves its pages in the index' }), expect: [['bug']] },
+  { name: 'free-form issue with docs headings', payload: issue('## Which page\n\nREADME.md\n\n## What is wrong with it\n\nStale.', { title: 'Install section is out of date' }), expect: [['documentation']] },
+  { name: 'free-form issue with headings that disagree', payload: issue('## What happens\n\nCrash.\n\n## Proposal\n\nAdd tags.'), expect: [[]] },
+  { name: 'free-form issue with a title and heading that disagree', payload: issue('## What happens\n\nCrash.', { title: 'Add support for tags' }), expect: [[]] },
+  { name: 'free-form issue with a heading and a neutral title', payload: issue('## Steps to reproduce\n\n1. Delete a folder.', { title: 'Deleting a folder' }), expect: [['bug']] },
+  { name: 'free-form issue reopened with a type already on it', payload: issue('## What happens\n\nCrash.', { labels: [{ name: 'enhancement' }] }), action: 'reopened', expect: [[]] },
+  { name: 'free-form issue with nothing to go on', payload: issue('## Notes\n\nNot sure.'), expect: [[]] },
+  { name: 'title alone is not enough to guess from', payload: issue('## Notes\n\nDetails later.', { title: 'Bug: folder delete leaves the index behind' }), expect: [[]] },
+  {
+    name: 'a type label that arrives only from the fresh read is honoured',
+    payload: issue('## What happens\n\nCrash.'),
+    lookup: { number: 1, title: 'Crash', body: '## What happens\n\nCrash.', labels: [{ name: 'bug' }], user: { type: 'User' } },
+    expect: [[]]
+  },
+  {
+    name: 'ticked type does not override a type already on the issue',
+    payload: issue('### What happened\n\nCrash.\n\n### Accessibility\n\n- [x] This is an accessibility problem', { labels: [{ name: 'enhancement' }] }),
+    expect: [['accessibility']]
+  },
+  {
+    name: 'ticked type and accessibility on an unlabelled issue',
+    payload: issue('### What happened\n\nCrash.\n\n### Accessibility\n\n- [x] This is an accessibility problem', { title: 'Crash on start' }),
+    expect: [['accessibility', 'bug']]
+  },
   { name: 'issue from a bot', payload: issue(issueYes, { user: { type: 'Bot' } }), expect: [[]] },
-  { name: 'issue edited later to tick the box', payload: issue(issueYes), action: 'edited', expect: [['woc-2027']] },
+  { name: 'issue edited later to tick the box', payload: issue(issueYes, { labels: [{ name: 'bug' }] }), action: 'edited', expect: [['woc-2027']] },
   { name: 'issue edited with both labels already there', payload: issue(issueYesAccessible, { labels: [{ name: 'woc-2027' }, { name: 'accessibility' }] }), action: 'edited', expect: [[]] },
-  { name: 'issue reopened', payload: issue(issueYesAccessible), action: 'reopened', expect: [['accessibility', 'woc-2027']] },
+  { name: 'issue reopened', payload: issue(issueYesAccessible, { labels: [{ name: 'bug' }] }), action: 'reopened', expect: [['accessibility', 'woc-2027']] },
 
   // A merge commit on main.
   {

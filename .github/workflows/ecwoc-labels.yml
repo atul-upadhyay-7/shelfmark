@@ -109,6 +109,81 @@ jobs:
               return found;
             }
 
+            // The three labels the forms set. Nothing here invents a label name.
+            const TYPE_LABELS = ['bug', 'enhancement', 'documentation'];
+
+            // A blank issue, or one filed straight through the API, carries no
+            // form front matter and no checkboxes, so the ticked-line scan above
+            // finds nothing and the issue lands with no type label at all.
+            // These headings are the ones a bug report uses and a feature
+            // request does not: "Expected behavior" and "Root cause" are left out
+            // on purpose, because either can appear in a request for new work.
+            const BLANK_RULES = [
+              { label: 'bug', pattern: /^\s*#{2,6}\s*(what happens|what happened|what(?:'|’)?s wrong|steps to reproduce|describe the bug)\b/im },
+              { label: 'documentation', pattern: /^\s*#{2,6}\s*(which page|what is wrong with it|docs?|documentation)\b/im },
+              { label: 'enhancement', pattern: /^\s*#{2,6}\s*(the problem|what you have in mind|idea|proposal)\b/im }
+            ];
+
+            const TITLE_RULES = [
+              { label: 'bug', pattern: /\b(bug|broken|crash(?:es|ed)?|errors?|fails?|failing|regression|not working|doesn't work|does not work)\b/i },
+              { label: 'documentation', pattern: /\b(docs?|documentation|readme|typo|wording)\b/i },
+              { label: 'enhancement', pattern: /\b(feature|suggest(?:ion)?|add support|proposal|request)\b/i }
+            ];
+
+            function typesInText(text, rules) {
+              const found = new Set();
+              for (const rule of rules) {
+                if (rule.pattern.test(String(text || ''))) found.add(rule.label);
+              }
+              return found;
+            }
+
+            // The type labels the issue already carries, whether the form set
+            // them or a maintainer chose them by hand.
+            function typeLabelsOn(issue) {
+              const have = new Set();
+              for (const label of (issue && issue.labels) || []) {
+                const name = typeof label === 'string' ? label : label && label.name;
+                if (TYPE_LABELS.includes(name)) have.add(name);
+              }
+              return have;
+            }
+
+            // One type only, and only when every signal agrees. Two different
+            // guesses is left alone: a wrong type label is worse than none, and
+            // the label can be set by hand afterwards.
+            function oneTypeFrom(sets) {
+              const merged = new Set();
+              for (const set of sets) for (const label of set) merged.add(label);
+              return merged.size === 1 ? [...merged][0] : null;
+            }
+
+            // What to add, if anything. Existing type labels always win, so a
+            // form label, a maintainer's label, or a label left on a reopened
+            // issue is never joined by a second type.
+            function decideTypeLabels(action, existing, title, body) {
+              if (!['opened', 'reopened'].includes(action)) return [];
+              const text = slice(body);
+              // What the person ticked is theirs, including the accessibility box,
+              // which no form can set. A ticked type is dropped when the issue
+              // already carries one, so a form label or a maintainer's label is
+              // never joined by a second, conflicting type. Everything else they
+              // ticked is kept, and apply() still skips anything already there.
+              const ticked = [...typesFromBody(text)];
+              const tickedTypes = ticked.filter((label) => TYPE_LABELS.includes(label));
+              const tickedOthers = ticked.filter((label) => !TYPE_LABELS.includes(label));
+              const hasType = !!(existing && existing.size);
+              if (tickedTypes.length) return hasType ? tickedOthers : ticked;
+              if (hasType) return tickedOthers;
+              // The headings decide; the title can only agree or object. A title on
+              // its own is not enough to guess from, and a title naming a different
+              // type stops the guess entirely.
+              const headingTypes = typesInText(text, BLANK_RULES);
+              if (!headingTypes.size) return tickedOthers;
+              const guess = oneTypeFrom([headingTypes, typesInText(title, TITLE_RULES)]);
+              return guess ? tickedOthers.concat([guess]) : tickedOthers;
+            }
+
             // A pull request that only touches docs, or only touches tests, says
             // so by its paths. Anything mixed is left to what the author ticked.
             function typesFromPaths(files) {
@@ -143,6 +218,20 @@ jobs:
               return files.slice(0, MAX_FILES);
             }
 
+            // Read the issue again before deciding, so the labels a form applied at
+            // creation and anything a maintainer has already chosen are seen even
+            // when the event payload is older than they are.
+            async function currentTypeLabels(issue) {
+              const { owner, repo } = context.repo;
+              try {
+                const res = await github.rest.issues.get({ owner, repo, issue_number: issue.number });
+                return typeLabelsOn(res && res.data ? res.data : issue);
+              } catch (err) {
+                core.notice(`Could not re-read #${issue.number}; using the event payload: ${err && err.message}`);
+                return typeLabelsOn(issue);
+              }
+            }
+
             async function apply(item, wanted) {
               const existing = (item.labels || []).map((l) => (typeof l === 'string' ? l : l.name));
               const missing = [...wanted].filter((label) => !existing.includes(label)).slice(0, MAX_LABELS);
@@ -164,8 +253,9 @@ jobs:
               // edit, so a maintainer who removes one is not fought by the next
               // typo fix. The marker still follows an edit, because a contributor
               // may tick that box later.
-              if (['opened', 'reopened'].includes(context.payload.action)) {
-                for (const label of typesFromBody(text)) wanted.add(label);
+              const existing = await currentTypeLabels(issue);
+              for (const label of decideTypeLabels(context.payload.action, existing, issue.title, issue.body)) {
+                wanted.add(label);
               }
               await apply(issue, wanted);
             }
