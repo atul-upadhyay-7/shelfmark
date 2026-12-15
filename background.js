@@ -9,6 +9,7 @@ importScripts(
   'lib/autopopup.js',
   'lib/classify.js',
   'lib/tree.js',
+  'lib/transfer.js',
   'lib/duplicates.js',
   'lib/extract.js',
   'lib/index-fetch.js',
@@ -266,22 +267,37 @@ api.bookmarks.onCreated.addListener(function (id, node) {
   }).catch(function () {});
 });
 
-api.bookmarks.onRemoved.addListener(function (id, info) {
-  (async function () {
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const gone = meta[id];
-      if (gone && gone.url) await S.indexLog.clear(indexStorage(), gone.url).catch(function () {});
-    } catch (e) {}
+let removalQueue = Promise.resolve();
 
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const m = meta[id];
-      if (m && m.url) await S.store.deletePage(m.url).catch(function () {});
-      delete meta[id];
-      await S.forgotten.saveMeta(meta);
-    } catch (e) {}
-  }).catch(function (error) { console.error('Shelfmark: a background task failed', error); });
+function cleanRemovedBookmarks(records) {
+  const work = removalQueue.then(async function () {
+    const meta = await S.forgotten.loadMeta();
+    const urls = new Set();
+    records.forEach(function (record) {
+      const previous = meta[record.id];
+      const url = record.url || (previous && previous.url);
+      if (url) urls.add(url);
+      delete meta[record.id];
+    });
+    await S.forgotten.saveMeta(meta);
+    if (!urls.size) return;
+    const tree = await p(api.bookmarks.getTree);
+    const kept = new Set(S.tree.allBookmarks(tree).map(function (b) { return b.url; }));
+    for (const url of urls) {
+      if (kept.has(url)) continue;
+      await S.store.deletePage(url);
+      await S.indexLog.clear(indexStorage(), url);
+    }
+    announceState();
+  });
+  removalQueue = work.catch(function () {});
+  return work;
+}
+
+api.bookmarks.onRemoved.addListener(function (id, info) {
+  const node = (info && info.node) || { id: id };
+  const records = [node].concat(S.tree.allBookmarks(node.children || []));
+  S.settle(cleanRemovedBookmarks(records), 'cleaning up removed bookmarks');
 });
 
 api.bookmarks.onChanged.addListener(function (id, changeInfo) {
@@ -389,7 +405,7 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
           .sort(function (a, b) { return b.count - a.count || a.title.localeCompare(b.title); });
         sendResponse({ folders: folders });
       } catch (e) { sendResponse({ folders: [], error: String(e) }); }
-    })();
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
@@ -414,34 +430,31 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
         }
         sendResponse({ moved: moved, folder: folder });
       } catch (e) { sendResponse({ moved: moved, error: String(e) }); }
-    })();
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
-  // Removing a bookmark also drops the page text saved for it, so the search
-  // index cannot outlive the bookmark it belongs to. The meta record is read
-  // before anything is removed, because the onRemoved listener clears it.
   if (msg.type === 'removeBookmarks') {
     (async function () {
-      const ids = Array.isArray(msg.ids) ? msg.ids : [];
-      let removed = 0;
-      let meta = {};
-      try { meta = await S.forgotten.loadMeta(); } catch (e) { meta = {}; }
-      for (let i = 0; i < ids.length; i++) {
-        const rec = meta[ids[i]];
+      const requested = Array.isArray(msg.ids) ? msg.ids : [];
+      const ids = [...new Set(requested.filter(function (id) { return typeof id === 'string' && id; }))];
+      const removed = [];
+      for (const id of ids) {
         try {
-          await p(api.bookmarks.remove, ids[i]);
-          removed += 1;
-        } catch (e) { /* already gone */ }
-        if (rec && rec.url) {
-          await S.store.deletePage(rec.url).catch(function () {});
-          await S.indexLog.clear(indexStorage(), rec.url).catch(function () {});
-        }
-        delete meta[ids[i]];
+          const found = await p(api.bookmarks.get, id);
+          const node = found && found[0];
+          if (!node || !node.url) continue;
+          await p(api.bookmarks.remove, id);
+          removed.push({ id: id, url: node.url });
+        } catch (e) { /* Leave the bookmark and its local data intact. */ }
       }
-      await S.forgotten.saveMeta(meta).catch(function () {});
-      sendResponse({ removed: removed });
-    })();
+      let cleanupFailed = false;
+      if (removed.length) {
+        try { await cleanRemovedBookmarks(removed); }
+        catch (e) { cleanupFailed = true; }
+      }
+      sendResponse({ removedIds: removed.map(function (node) { return node.id; }), cleanupFailed: cleanupFailed });
+    })().catch(function () { sendResponse({ removedIds: [] }); });
     return true;
   }
 
@@ -452,26 +465,29 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
       const items = Array.isArray(msg.items) ? msg.items : [];
       let added = 0;
       let skipped = 0;
+      let failed = 0;
       try {
         const treeRes = await p(api.bookmarks.getTree);
-        const seen = {};
+        const seen = new Set();
         S.tree.allBookmarks(treeRes).forEach(function (b) {
-          if (b && b.url) seen[b.url.toLowerCase()] = true;
+          const key = S.transfer.urlKey(b && b.url);
+          if (key) seen.add(key);
         });
         const other = S.tree.findOtherRoot(treeRes);
         for (let i = 0; i < items.length; i++) {
-          const url = String((items[i] && items[i].url) || '');
+          const url = S.transfer.urlKey(items[i] && items[i].url);
           const title = String((items[i] && items[i].title) || url);
-          if (!url || seen[url.toLowerCase()]) { skipped += 1; continue; }
+          if (!url) { failed += 1; continue; }
+          if (seen.has(url)) { skipped += 1; continue; }
           try {
             await p(api.bookmarks.create, { title: title, url: url, parentId: other ? other.id : undefined });
-            seen[url.toLowerCase()] = true;
+            seen.add(url);
             added += 1;
-          } catch (e) { skipped += 1; }
+          } catch (e) { failed += 1; }
         }
-        sendResponse({ added: added, skipped: skipped });
-      } catch (e) { sendResponse({ added: added, skipped: skipped, error: String(e) }); }
-    })();
+        sendResponse({ added: added, skipped: skipped, failed: failed });
+      } catch (e) { sendResponse({ added: added, skipped: skipped, failed: failed, error: String(e) }); }
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
@@ -656,4 +672,3 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
 
   return false;
 });
-
