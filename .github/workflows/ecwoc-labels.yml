@@ -175,7 +175,12 @@ jobs:
               const hasType = !!(existing && existing.size);
               if (tickedTypes.length) return hasType ? tickedOthers : ticked;
               if (hasType) return tickedOthers;
-              const guess = oneTypeFrom([typesInText(text, BLANK_RULES), typesInText(title, TITLE_RULES)]);
+              // The headings decide; the title can only agree or object. A title on
+              // its own is not enough to guess from, and a title naming a different
+              // type stops the guess entirely.
+              const headingTypes = typesInText(text, BLANK_RULES);
+              if (!headingTypes.size) return tickedOthers;
+              const guess = oneTypeFrom([headingTypes, typesInText(title, TITLE_RULES)]);
               return guess ? tickedOthers.concat([guess]) : tickedOthers;
             }
 
