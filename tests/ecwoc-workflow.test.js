@@ -37,6 +37,7 @@ async function run({ payload, action = 'opened', files = {}, pullRequests = {} }
   const github = {
     rest: {
       issues: {
+        get: async () => ({ data: context.payload.issue || {} }),
         addLabels: async (args) => { calls.push(args); return {}; }
       },
       pulls: {
@@ -93,15 +94,21 @@ const push = (sha, extra = {}) => ({ ref: 'refs/heads/main', head_commit: { id: 
 
 const cases = [
   // Issues.
-  { name: 'issue form answered yes', payload: issue(issueYes), expect: [['woc-2027']] },
-  { name: 'issue form answered no', payload: issue(issueNo), expect: [[]] },
-  { name: 'issue form left blank', payload: issue('### What happened\n\nSomething'), expect: [[]] },
-  { name: 'issue with the accessibility box ticked', payload: issue(issueYesAccessible), expect: [['accessibility', 'woc-2027']] },
-  { name: 'issue already carrying the marker', payload: issue(issueYes, { labels: [{ name: 'woc-2027' }] }), expect: [[]] },
+  { name: 'issue form answered yes', payload: issue(issueYes, { labels: [{ name: 'bug' }] }), expect: [['woc-2027']] },
+  { name: 'issue form answered no', payload: issue(issueNo, { labels: [{ name: 'bug' }] }), expect: [[]] },
+  { name: 'issue form left blank', payload: issue('### What happened\n\nSomething', { labels: [{ name: 'bug' }] }), expect: [[]] },
+  { name: 'issue with the accessibility box ticked', payload: issue(issueYesAccessible, { labels: [{ name: 'bug' }] }), expect: [['accessibility', 'woc-2027']] },
+  { name: 'issue already carrying the marker', payload: issue(issueYes, { labels: [{ name: 'woc-2027' }, { name: 'bug' }] }), expect: [[]] },
+  { name: 'free-form issue with bug headings', payload: issue('## What happens\n\nThe folder keeps its pages.'), expect: [['bug']] },
+  { name: 'free-form issue with docs headings', payload: issue('## Which page\n\nREADME.md\n\n## What is wrong with it\n\nStale.'), expect: [['documentation']] },
+  { name: 'free-form issue with headings that disagree', payload: issue('## What happens\n\nCrash.\n\n## Proposal\n\nAdd tags.'), expect: [[]] },
+  { name: 'free-form issue with a title and heading that disagree', payload: issue('## What happens\n\nCrash.', { title: 'Add support for tags' }), expect: [[]] },
+  { name: 'free-form issue reopened with a type already on it', payload: issue('## What happens\n\nCrash.', { labels: [{ name: 'enhancement' }] }), action: 'reopened', expect: [[]] },
+  { name: 'free-form issue with nothing to go on', payload: issue('## Notes\n\nNot sure.'), expect: [[]] },
   { name: 'issue from a bot', payload: issue(issueYes, { user: { type: 'Bot' } }), expect: [[]] },
-  { name: 'issue edited later to tick the box', payload: issue(issueYes), action: 'edited', expect: [['woc-2027']] },
+  { name: 'issue edited later to tick the box', payload: issue(issueYes, { labels: [{ name: 'bug' }] }), action: 'edited', expect: [['woc-2027']] },
   { name: 'issue edited with both labels already there', payload: issue(issueYesAccessible, { labels: [{ name: 'woc-2027' }, { name: 'accessibility' }] }), action: 'edited', expect: [[]] },
-  { name: 'issue reopened', payload: issue(issueYesAccessible), action: 'reopened', expect: [['accessibility', 'woc-2027']] },
+  { name: 'issue reopened', payload: issue(issueYesAccessible, { labels: [{ name: 'bug' }] }), action: 'reopened', expect: [['accessibility', 'woc-2027']] },
 
   // A merge commit on main.
   {
