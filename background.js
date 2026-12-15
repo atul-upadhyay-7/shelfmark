@@ -404,7 +404,7 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
           .sort(function (a, b) { return b.count - a.count || a.title.localeCompare(b.title); });
         sendResponse({ folders: folders });
       } catch (e) { sendResponse({ folders: [], error: String(e) }); }
-    })();
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
@@ -429,7 +429,7 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
         }
         sendResponse({ moved: moved, folder: folder });
       } catch (e) { sendResponse({ moved: moved, error: String(e) }); }
-    })();
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
