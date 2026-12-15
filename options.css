@@ -77,3 +77,8 @@ th:nth-child(4), td:nth-child(4) { width: 34px; }
   td::before { content: attr(data-label); display: block; font-size: var(--text-2xs); color: var(--ink-soft); margin-bottom: 3px; }
   .savetip { display: none; }
 }
+
+#h-updates + p { max-width: 65ch; }
+#updateStatus:empty, #updateDownload[hidden] { display: none; }
+#updateStatus { margin: 12px 0; }
+#updateSteps { margin-bottom: 0; }
