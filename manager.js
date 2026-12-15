@@ -248,7 +248,7 @@
         del.className = 'ghost danger';
         del.textContent = 'Remove';
         del.setAttribute('aria-label', 'Remove bookmark: ' + (item.title || item.url));
-        del.addEventListener('click', function () { opts.onRemove(); li.remove(); updateForgottenCount(); });
+        del.addEventListener('click', opts.onRemove);
         acts.appendChild(del);
       }
       li.appendChild(acts);
@@ -311,15 +311,7 @@
         onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
         onDone: function () { markDone(b); },
-        onRemove: async function () {
-          if (hasApi) {
-            try { await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: [b.id] }); } catch (e) {}
-          }
-          tagMap = S.tags.forget(tagMap, [b.id]);
-          saveTags();
-          paintTagFilter();
-          afterBulk([b.id], 'Removed 1 bookmark.');
-        }
+        onRemove: function () { S.settle(removePicked([b.id]), 'removing the bookmark'); }
       }));
     });
     paintBulk();
@@ -502,22 +494,28 @@
     $('bulkConfirm').hidden = false;
     $('bulkConfirmYes').focus();
   });
-  $('bulkConfirmYes').addEventListener('click', async function () {
-    const items = pickedItems();
-    if (!items.length) return;
-    const ids = items.map(function (b) { return b.id; });
+  let removing = false;
+  async function removePicked(ids) {
+    if (removing || !ids.length) return;
+    removing = true;
+    try {
+      const res = hasApi ? await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids }) : { removedIds: ids };
+      const gone = res && Array.isArray(res.removedIds) ? res.removedIds.filter(function (id) { return ids.includes(id); }) : [];
+      const failed = ids.length - gone.length;
+      if (!gone.length) { note('Could not remove the selected bookmarks. Nothing was changed.'); return; }
+      let message = 'Removed ' + plural(gone.length, 'bookmark', 'bookmarks') + '.';
+      if (failed) message += ' Could not remove ' + plural(failed, 'bookmark', 'bookmarks') + '.';
+      if (res.cleanupFailed) message += ' The search index could not be updated.';
+      afterBulk(gone, message);
+    } catch (e) {
+      note('Could not confirm which bookmarks were removed. Reopen this view to check.');
+    } finally { removing = false; }
+  }
+
+  $('bulkConfirmYes').addEventListener('click', function () {
+    const ids = pickedItems().map(function (b) { return b.id; });
     $('bulkConfirm').hidden = true;
-    let removed = ids.length;
-    if (hasApi) {
-      try {
-        const res = await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids });
-        if (res && typeof res.removed === 'number') removed = res.removed;
-      } catch (e) { note('Could not remove those bookmarks.'); return; }
-    }
-    tagMap = S.tags.forget(tagMap, ids);
-    saveTags();
-    paintTagFilter();
-    afterBulk(ids, removed === 1 ? 'Removed 1 bookmark.' : 'Removed ' + removed + ' bookmarks.');
+    S.settle(removePicked(ids), 'removing the selected bookmarks');
   });
   $('bulkMove').addEventListener('click', async function () {
     const folder = $('bulkFolder').value;
@@ -1168,4 +1166,3 @@
   S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
   S.settle(route(), 'showing the first view');
 })();
-
