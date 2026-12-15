@@ -149,7 +149,8 @@
   background: linear-gradient(rgba(239, 231, 217, .35), rgba(239, 231, 217, 0));
   border-radius: 0 0 var(--radius) var(--radius);
 }
-.actions button { padding: 5px 11px; font-size: var(--text-xs); border-radius: 7px; background: var(--card); }
+.actions button { padding: 5px 9px; font-size: var(--text-xs); border-radius: 7px; background: var(--card); }
+.card .actions { gap: 5px; }
 .actions .spacer { flex: 1; }
 
 /* search results carry a snippet, so they get a wider card than the shelf */
@@ -503,3 +504,25 @@ body.pal-open { overflow: hidden; }
   padding: 4px 8px 4px 4px; cursor: pointer;
 }
 .searchchip .x:hover { color: #8a1f11; }
+
+/* ---------- notes ---------- */
+.card .note {
+  margin: 6px 0 0;
+  font-size: var(--text-xs);
+  color: var(--ink-soft);
+  border-left: 2px solid var(--accent);
+  padding-left: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.noteedit { display: flex; gap: 6px; align-items: flex-end; flex-wrap: wrap; margin: 6px 0 0; }
+.noteedit textarea {
+  flex: 1 1 100%;
+  font: inherit; font-size: var(--text-xs);
+  padding: 7px 9px; resize: vertical; min-height: 46px;
+  background: var(--card); color: var(--ink);
+  border: 1px solid var(--line); border-radius: 7px;
+}
+.noteedit textarea:focus { border-color: var(--accent); outline: none; }
+.noteedit button { padding: 5px 11px; font-size: var(--text-xs); border-radius: 7px; }
