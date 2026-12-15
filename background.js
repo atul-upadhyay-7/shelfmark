@@ -418,21 +418,28 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
     return true;
   }
 
+  // Removing a bookmark also drops the page text saved for it, so the search
+  // index cannot outlive the bookmark it belongs to. The meta record is read
+  // before anything is removed, because the onRemoved listener clears it.
   if (msg.type === 'removeBookmarks') {
     (async function () {
       const ids = Array.isArray(msg.ids) ? msg.ids : [];
       let removed = 0;
+      let meta = {};
+      try { meta = await S.forgotten.loadMeta(); } catch (e) { meta = {}; }
       for (let i = 0; i < ids.length; i++) {
+        const rec = meta[ids[i]];
         try {
           await p(api.bookmarks.remove, ids[i]);
           removed += 1;
         } catch (e) { /* already gone */ }
+        if (rec && rec.url) {
+          await S.store.deletePage(rec.url).catch(function () {});
+          await S.indexLog.clear(indexStorage(), rec.url).catch(function () {});
+        }
+        delete meta[ids[i]];
       }
-      try {
-        const meta = await S.forgotten.loadMeta();
-        ids.forEach(function (id) { delete meta[id]; });
-        await S.forgotten.saveMeta(meta);
-      } catch (e) { /* the reminder record is not worth failing the removal for */ }
+      await S.forgotten.saveMeta(meta).catch(function () {});
       sendResponse({ removed: removed });
     })();
     return true;
