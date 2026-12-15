@@ -9,6 +9,7 @@ importScripts(
   'lib/autopopup.js',
   'lib/classify.js',
   'lib/tree.js',
+  'lib/bookmark-removal.js',
   'lib/duplicates.js',
   'lib/extract.js',
   'lib/index-fetch.js',
@@ -268,20 +269,17 @@ api.bookmarks.onCreated.addListener(function (id, node) {
 
 api.bookmarks.onRemoved.addListener(function (id, info) {
   (async function () {
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const gone = meta[id];
-      if (gone && gone.url) await S.indexLog.clear(indexStorage(), gone.url).catch(function () {});
-    } catch (e) {}
-
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const m = meta[id];
-      if (m && m.url) await S.store.deletePage(m.url).catch(function () {});
-      delete meta[id];
-      await S.forgotten.saveMeta(meta);
-    } catch (e) {}
-  }).catch(function (error) { console.error('Shelfmark: a background task failed', error); });
+    const meta = await S.forgotten.loadMeta();
+    const removed = S.bookmarkRemoval.collectRemoved(id, info && info.node, meta);
+    for (let i = 0; i < removed.urls.length; i++) {
+      await S.indexLog.clear(indexStorage(), removed.urls[i]).catch(function () {});
+      await S.store.deletePage(removed.urls[i]).catch(function () {});
+    }
+    removed.ids.forEach(function (removedId) { delete meta[removedId]; });
+    await S.forgotten.saveMeta(meta);
+  }).catch(function (error) {
+    console.error('Shelfmark: a background task failed', error);
+  }).finally(announceState);
 });
 
 api.bookmarks.onChanged.addListener(function (id, changeInfo) {

@@ -903,7 +903,10 @@
   }
   if (hasApi && S.api.runtime && S.api.runtime.onMessage) {
     S.api.runtime.onMessage.addListener(function (msg) {
-      if (msg && msg.type === 'stateChanged') refreshStats();
+      if (msg && msg.type === 'stateChanged') {
+        docsCache = null;
+        refreshStats();
+      }
     });
   }
 
