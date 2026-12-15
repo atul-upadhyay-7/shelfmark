@@ -105,6 +105,16 @@ const cases = [
   { name: 'free-form issue with a title and heading that disagree', payload: issue('## What happens\n\nCrash.', { title: 'Add support for tags' }), expect: [[]] },
   { name: 'free-form issue reopened with a type already on it', payload: issue('## What happens\n\nCrash.', { labels: [{ name: 'enhancement' }] }), action: 'reopened', expect: [[]] },
   { name: 'free-form issue with nothing to go on', payload: issue('## Notes\n\nNot sure.'), expect: [[]] },
+  {
+    name: 'ticked type does not override a type already on the issue',
+    payload: issue('### What happened\n\nCrash.\n\n### Accessibility\n\n- [x] This is an accessibility problem', { labels: [{ name: 'enhancement' }] }),
+    expect: [['accessibility']]
+  },
+  {
+    name: 'ticked type and accessibility on an unlabelled issue',
+    payload: issue('### What happened\n\nCrash.\n\n### Accessibility\n\n- [x] This is an accessibility problem'),
+    expect: [['accessibility', 'bug']]
+  },
   { name: 'issue from a bot', payload: issue(issueYes, { user: { type: 'Bot' } }), expect: [[]] },
   { name: 'issue edited later to tick the box', payload: issue(issueYes, { labels: [{ name: 'bug' }] }), action: 'edited', expect: [['woc-2027']] },
   { name: 'issue edited with both labels already there', payload: issue(issueYesAccessible, { labels: [{ name: 'woc-2027' }, { name: 'accessibility' }] }), action: 'edited', expect: [[]] },
