@@ -195,7 +195,7 @@
         done.type = 'button';
         done.textContent = 'Done';
         done.setAttribute('aria-label', 'Mark as opened: ' + (item.title || item.url));
-        done.addEventListener('click', function () { opts.onDone(); li.remove(); updateForgottenCount(); });
+        done.addEventListener('click', opts.onDone);
         acts.appendChild(done);
       }
       if (opts.onRemove) {
@@ -249,6 +249,9 @@
     const list = $('forgottenList');
     list.innerHTML = '';
     const shown = visibleForgotten();
+    const visibleIds = new Set(shown.map(function (b) { return b.id; }));
+    picked = new Set([...picked].filter(function (id) { return visibleIds.has(id); }));
+    paintBulk();
     updateForgottenCount();
     if (!forgottenItems.length) {
       list.appendChild(emptyEl('Nothing forgotten.', 'Every page you saved has been opened at least once. Save something new and it will show up here once it has been sitting a while.'));
@@ -263,7 +266,11 @@
         selected: picked.has(b.id),
         onSelect: function (id, on) { picked = S.selection.toggle(picked, id, on); paintBulk(); },
         onOpen: function () { markDone(b); },
-        onDone: function () { markDone(b); },
+        onDone: function () {
+          markDone(b);
+          forgottenItems = S.selection.without(forgottenItems, [b.id]);
+          paintForgotten();
+        },
         onRemove: function () { S.settle(removePicked([b.id]), 'removing the bookmark'); }
       }));
     });
@@ -311,6 +318,7 @@
     const bar = $('bulkBar');
     if (!bar) return;
     bar.hidden = picked.size === 0;
+    $('bulkConfirm').hidden = true;
     $('bulkCount').textContent = S.selection.label(picked.size);
     const shownIds = visibleForgotten().map(function (b) { return b.id; });
     if ($('selectAll')) {
@@ -318,9 +326,11 @@
       $('selectAll').indeterminate = !$('selectAll').checked && S.selection.isSome(shownIds, picked);
     }
     document.querySelectorAll('#forgottenList .card').forEach(function (li) {
-      li.classList.toggle('picked', !!(li.dataset.id && picked.has(li.dataset.id)));
+      const selected = !!(li.dataset.id && picked.has(li.dataset.id));
+      li.classList.toggle('picked', selected);
+      const box = li.querySelector('input.pick');
+      if (box) box.checked = selected;
     });
-    if (picked.size === 0) $('bulkConfirm').hidden = true;
   }
 
   function clearPicks() {
@@ -329,7 +339,7 @@
   }
 
   function pickedItems() {
-    return forgottenItems.filter(function (b) { return picked.has(b.id); });
+    return visibleForgotten().filter(function (b) { return picked.has(b.id); });
   }
 
   async function loadFolders() {
