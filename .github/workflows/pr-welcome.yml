@@ -1,20 +1,25 @@
 # A first pull request gets the same four rules a newcomer reads at the top of the
 # README, once, as a comment, so nobody has to explain them by hand.
 #
-# pull_request_target is used so the comment can be posted on a pull request from
-# a fork. This workflow never checks out or runs the pull request's code.
+# pull_request_target is blocked on public repositories by default, and a
+# pull_request run from a fork gets a read-only token, so the comment is posted
+# from workflow_run instead: this runs in the base repository with a write token,
+# it never checks out or runs the pull request's code, and the pull request is
+# read through the API.
 
 name: First pull request
 
 on:
-  pull_request_target:
-    types: [opened]
+  workflow_run:
+    workflows: ["First pull request trigger"]
+    types: [completed]
 
 permissions:
   contents: read
 
 jobs:
   welcome:
+    if: github.event.workflow_run.event == 'pull_request' && github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -25,12 +30,34 @@ jobs:
         with:
           script: |
             async function main() {
-              const pr = context.payload.pull_request;
-              if (!pr || pr.draft) return;
+              const { owner, repo } = context.repo;
+              const run = context.payload.workflow_run;
+              if (!run) return;
+
+              let number = (run.pull_requests || []).length ? run.pull_requests[0].number : null;
+              if (!number && run.head_branch) {
+                const headOwner = run.head_repository && run.head_repository.owner
+                  ? run.head_repository.owner.login
+                  : owner;
+                const { data } = await github.rest.pulls.list({
+                  owner,
+                  repo,
+                  state: 'open',
+                  head: `${headOwner}:${run.head_branch}`,
+                  per_page: 1,
+                });
+                if (data.length) number = data[0].number;
+              }
+              if (!number) {
+                core.info('No pull request found for this run');
+                return;
+              }
+
+              const { data: pr } = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              if (pr.draft) return;
               if (!pr.user || pr.user.type === 'Bot') return;
               if (['MEMBER', 'OWNER', 'COLLABORATOR', 'CONTRIBUTOR'].includes(pr.author_association)) return;
 
-              const { owner, repo } = context.repo;
               const body = [
                 `Thanks for the pull request, @${pr.user.login}. Before it can be reviewed, four rules apply here:`,
                 '',
