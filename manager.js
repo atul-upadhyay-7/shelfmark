@@ -103,6 +103,7 @@
       const q = r.params.get('q') || '';
       $('bigSearch').value = q;
       syncClearButtons();
+      paintSearches();
       if (q) S.settle(runSearch(q), 'searching');
       else S.settle(renderSearchIdle(), 'clearing the search');
     }
@@ -616,8 +617,8 @@
   }
 
   let docsCache = null;
-  async function allDocs() {
-    if (docsCache) return docsCache;
+  async function allDocs(fresh) {
+    if (!fresh && docsCache) return docsCache;
     if (hasApi) {
       try { docsCache = await S.store.getAllPages(); } catch (e) { docsCache = []; }
     } else {
@@ -630,7 +631,7 @@
   async function runSearch(query) {
     const out = $('searchResults');
     const token = ++searchToken;
-    const docs = await allDocs();
+    const docs = await allDocs(true);
     if (token !== searchToken) return;
     const hits = S.search.searchDocs(docs, query, 50);
     out.innerHTML = '';
@@ -652,6 +653,7 @@
   let deb = null;
   $('bigSearch').addEventListener('input', function () {
     syncClearButtons();
+    paintSearches();
     clearTimeout(deb);
     const q = $('bigSearch').value.trim();
     if (!q) { searchToken++; S.settle(renderSearchIdle(), 'clearing the search'); return; }
@@ -660,10 +662,76 @@
   $('searchClear').addEventListener('click', function () {
     $('bigSearch').value = '';
     syncClearButtons();
+    searchToken++;
+    clearTimeout(deb);
+    paintSearches();
     S.settle(renderSearchIdle(), 'clearing the search');
     $('bigSearch').focus();
   });
 
+  /* ---- saved searches ---- */
+  let savedSearches = [];
+
+  async function loadSearches() {
+    if (!hasApi) { savedSearches = []; return; }
+    try {
+      const data = await S.p(S.api.storage.local.get, 'searches');
+      savedSearches = (data && data.searches) || [];
+    } catch (e) { savedSearches = []; }
+  }
+
+  async function saveSearches() {
+    if (!hasApi) return;
+    try { await S.p(S.api.storage.local.set, { searches: savedSearches }); } catch (e) {}
+  }
+
+  function paintSearches() {
+    const host = $('savedSearches');
+    if (!host) return;
+    const typed = ($('bigSearch').value || '').trim();
+    if ($('saveSearch')) $('saveSearch').hidden = !typed || S.searches.has(savedSearches, typed);
+    host.textContent = '';
+    host.hidden = savedSearches.length === 0;
+    savedSearches.forEach(function (item) {
+      const wrap = document.createElement('span');
+      wrap.className = 'searchchip';
+      const run = document.createElement('button');
+      run.type = 'button';
+      run.className = 'q';
+      run.textContent = S.searches.label(item);
+      run.addEventListener('click', function () {
+        $('bigSearch').value = item.q;
+        syncClearButtons();
+        note('');
+        S.settle(runSearch(item.q), 'searching');
+        paintSearches();
+      });
+      const forget = document.createElement('button');
+      forget.type = 'button';
+      forget.className = 'x';
+      forget.textContent = '\u00d7';
+      forget.setAttribute('aria-label', 'Forget the saved search ' + item.q);
+      forget.addEventListener('click', function () {
+        savedSearches = S.searches.remove(savedSearches, item.q);
+        S.settle(saveSearches(), 'saving searches');
+        paintSearches();
+      });
+      wrap.appendChild(run);
+      wrap.appendChild(forget);
+      host.appendChild(wrap);
+    });
+  }
+
+  if ($('saveSearch')) {
+    $('saveSearch').addEventListener('click', function () {
+      const q = ($('bigSearch').value || '').trim();
+      if (!q) return;
+      savedSearches = S.searches.add(savedSearches, q);
+      S.settle(saveSearches(), 'saving searches');
+      paintSearches();
+      note('Saved that search.');
+    });
+  }
 
   async function loadIndexNote() {
     let indexed = 0, total = 0, failures = [], summary = null;
@@ -686,7 +754,7 @@
     const note = indexed + ' of ' + total + ' bookmarks indexed.';
     $('indexNote').textContent = summary && summary.count ? note + ' ' + summary.message + '.' : note;
     renderIndexFailures(failures);
-    $('sideStats').textContent = indexed + ' pages searchable';
+    $('sideStats').textContent = plural(indexed, 'page', 'pages') + ' searchable';
   }
 
   /* The pages that did not make it, named, so a person can see which ones and
@@ -1170,12 +1238,16 @@
   }
   if (hasApi && S.api.runtime && S.api.runtime.onMessage) {
     S.api.runtime.onMessage.addListener(function (msg) {
-      if (msg && msg.type === 'stateChanged') refreshStats();
+      if (msg && msg.type === 'stateChanged') { docsCache = null; refreshStats(); }
     });
   }
 
   S.settle(loadIndexNote(), 'counting indexed pages');
   S.settle(loadFolders(), 'reading your folders');
-  S.settle(loadTags().then(function () { paintTagFilter(); }), 'reading your tags');
-  S.settle(route(), 'showing the first view');
+  const ready = Promise.all([loadTags(), loadSearches()]);
+  S.settle(ready.then(function () {
+    paintTagFilter();
+    paintSearches();
+    return route();
+  }), 'showing the first view');
 })();
