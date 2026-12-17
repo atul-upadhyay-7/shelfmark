@@ -29,6 +29,9 @@
         <a href="#duplicates" data-view="duplicates" class="navlink">
           <span>Duplicates</span><span class="navcount" id="navDuplicates"></span>
         </a>
+        <a href="#transfer" data-view="transfer" class="navlink">
+          <span>Import / export</span>
+        </a>
       </nav>
       <div class="sidefoot">
         <div id="sideStats" class="muted"></div>
@@ -106,6 +109,32 @@
         <ul id="forgottenList" class="grid"></ul>
       </section>
 
+      <section id="view-transfer" class="view" hidden aria-labelledby="h-transfer">
+        <div class="viewhead">
+          <div>
+            <h1 id="h-transfer">Import and export</h1>
+            <p class="muted">Export your bookmarks to a file or bring them in from another browser. The file is read on this device. Shelfmark may fetch imported pages for search.</p>
+          </div>
+        </div>
+        <div class="transferbox">
+          <h2>Export</h2>
+          <p class="muted">JSON includes bookmarks, tags and notes. HTML exports bookmarks only for use in other browsers. Both formats export one row per address without folders.</p>
+          <div class="transferacts">
+            <button type="button" id="exportJson">Export as JSON</button>
+            <button type="button" id="exportHtml">Export as HTML</button>
+          </div>
+        </div>
+        <div class="transferbox">
+          <h2>Import</h2>
+          <p class="muted">Import a Shelfmark JSON backup or a bookmarks HTML file. Existing addresses are not added again. JSON combines tags and only fills blank notes.</p>
+          <div class="transferacts">
+            <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" aria-label="Choose a bookmarks file">
+            <button type="button" id="importGo" disabled>Import</button>
+          </div>
+        </div>
+        <p class="bulknote" id="transferNote" hidden aria-live="polite"></p>
+      </section>
+
       <section id="view-search" class="view" hidden aria-labelledby="h-search">
         <div class="viewhead">
           <div>
@@ -176,6 +205,7 @@
     <a href="#search" data-view="search">Search</a>
     <a href="#topics" data-view="topics">Topics</a>
     <a href="#duplicates" data-view="duplicates">Duplicates</a>
+    <a href="#transfer" data-view="transfer">Transfer</a>
   </nav>
 
   <script src="lib/theme.js"></script>
@@ -187,6 +217,7 @@
   <script src="lib/tags.js"></script>
   <script src="lib/searches.js"></script>
   <script src="lib/notes.js"></script>
+  <script src="lib/transfer.js"></script>
   <script src="lib/search.js"></script>
   <script src="lib/remind.js"></script>
   <script src="lib/store.js"></script>

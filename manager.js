@@ -78,7 +78,7 @@
   }
 
   function show(view) {
-    ['forgotten', 'search', 'topics', 'duplicates'].forEach(function (v) {
+    ['forgotten', 'search', 'topics', 'duplicates', 'transfer'].forEach(function (v) {
       $('view-' + v).hidden = v !== view;
     });
     document.querySelectorAll('.navlink, .mobilebar a').forEach(function (a) {
@@ -791,6 +791,106 @@
     });
   }
 
+  /* ---- import and export ---- */
+  function transferNote(text) {
+    const el = $('transferNote');
+    if (!el) return;
+    el.textContent = text || '';
+    el.hidden = !text;
+  }
+
+  function download(name, text, type) {
+    const blob = new Blob([text], { type: type || 'text/plain' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+  }
+
+  async function currentShelf() {
+    if (!hasApi) return (window.ShelfmarkDemo && window.ShelfmarkDemo.bookmarks) || [];
+    try {
+      const treeRes = await S.p(S.api.bookmarks.getTree);
+      return S.tree.allBookmarks(treeRes);
+    } catch (e) { return []; }
+  }
+
+  if ($('exportJson')) {
+    $('exportJson').addEventListener('click', async function () {
+      const shelf = await currentShelf();
+      const count = S.transfer.rows(shelf).length;
+      if (!count) { transferNote('There is nothing to export yet.'); return; }
+      const stamp = new Date().toISOString().slice(0, 10);
+      download('shelfmark-' + stamp + '.json', S.transfer.toJSON(shelf, tagMap, noteMap), 'application/json');
+      transferNote('Exported ' + plural(count, 'bookmark', 'bookmarks') + ' as JSON, with tags and notes.');
+    });
+    $('exportHtml').addEventListener('click', async function () {
+      const shelf = await currentShelf();
+      const count = S.transfer.rows(shelf).length;
+      if (!count) { transferNote('There is nothing to export yet.'); return; }
+      const stamp = new Date().toISOString().slice(0, 10);
+      download('shelfmark-' + stamp + '.html', S.transfer.toNetscape(shelf), 'text/html');
+      transferNote('Exported ' + plural(count, 'bookmark', 'bookmarks') + ' as a bookmarks file.');
+    });
+    $('importFile').addEventListener('change', function () {
+      $('importGo').disabled = !($('importFile').files && $('importFile').files.length);
+      transferNote('');
+    });
+    $('importGo').addEventListener('click', async function () {
+      const file = $('importFile').files && $('importFile').files[0];
+      if (!file) return;
+      let text;
+      try { text = await file.text(); } catch (e) { transferNote('Could not read that file.'); return; }
+      const isJson = /\.json$/i.test(file.name) || /^\s*[\[{]/.test(text);
+      const parsed = isJson ? S.transfer.fromJSON(text) : S.transfer.fromNetscape(text);
+      if (parsed.error) { transferNote(parsed.error); return; }
+      let added = 0;
+      let skipped = 0;
+      let failed = 0;
+      if (!hasApi) { transferNote('Load the extension to import bookmarks.'); return; }
+      if (hasApi) {
+        try {
+          const res = await S.p(S.api.runtime.sendMessage, { type: 'importBookmarks', items: parsed.bookmarks });
+          if (!res || res.error || typeof res.added !== 'number') throw new Error('Import did not finish');
+          added = res.added;
+          skipped = res.skipped || 0;
+          failed = res.failed || 0;
+        } catch (e) { transferNote('Could not add those bookmarks.'); return; }
+      }
+      // A backup carries tags and notes by address; put them back on the ids
+      // the bookmarks have here.
+      if (hasApi && (parsed.tags.length || parsed.notes.length)) {
+        await Promise.all([loadTags(), loadNotes()]);
+        const shelf = await currentShelf();
+        const byUrl = new Map();
+        shelf.forEach(function (b) {
+          const key = S.transfer.urlKey(b.url);
+          if (key && !byUrl.has(key)) byUrl.set(key, b.id);
+        });
+        parsed.tags.forEach(function (t) {
+          const id = byUrl.get(S.transfer.urlKey(t.url));
+          if (!id) return;
+          t.tags.forEach(function (tag) { tagMap = S.tags.addTag(tagMap, id, tag); });
+        });
+        parsed.notes.forEach(function (n) {
+          const id = byUrl.get(S.transfer.urlKey(n.url));
+          if (id && !S.notes.has(noteMap, id)) noteMap = S.notes.set(noteMap, id, n.note);
+        });
+        try { await S.p(S.api.storage.local.set, { tags: tagMap, notes: noteMap }); }
+        catch (e) { transferNote('Bookmarks processed, but tags and notes could not be restored.'); return; }
+        paintTagFilter();
+      }
+      refreshStats(0);
+      let result = 'Added ' + plural(added, 'bookmark', 'bookmarks') + ', skipped ' + skipped + ' already here.';
+      if (failed) result += ' Could not add ' + plural(failed, 'bookmark', 'bookmarks') + '.';
+      transferNote(result);
+    });
+  }
+
   if ($('saveSearch')) {
     $('saveSearch').addEventListener('click', function () {
       const q = ($('bigSearch').value || '').trim();
@@ -1143,6 +1243,7 @@
     { label: 'Search inside saved pages', hint: 'View', run: function () { location.hash = '#search'; } },
     { label: 'Go to Topics', hint: 'View', run: function () { location.hash = '#topics'; } },
     { label: 'Show duplicate bookmarks', hint: 'View', run: function () { location.hash = '#duplicates'; } },
+    { label: 'Import or export bookmarks', hint: 'View', run: function () { location.hash = '#transfer'; } },
     { label: 'Sort my existing bookmarks now', hint: 'Action', run: function () {
         location.hash = '#topics';
         setTimeout(function () { const b = $('organizeNow'); if (b) b.click(); }, 200);

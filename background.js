@@ -9,6 +9,7 @@ importScripts(
   'lib/autopopup.js',
   'lib/classify.js',
   'lib/tree.js',
+  'lib/transfer.js',
   'lib/duplicates.js',
   'lib/extract.js',
   'lib/index-fetch.js',
@@ -454,6 +455,39 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
       }
       sendResponse({ removedIds: removed.map(function (node) { return node.id; }), cleanupFailed: cleanupFailed });
     })().catch(function () { sendResponse({ removedIds: [] }); });
+    return true;
+  }
+
+  // Importing goes through the same creation path as a save, so what comes in
+  // gets sorted and indexed like anything else.
+  if (msg.type === 'importBookmarks') {
+    (async function () {
+      const items = Array.isArray(msg.items) ? msg.items : [];
+      let added = 0;
+      let skipped = 0;
+      let failed = 0;
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const seen = new Set();
+        S.tree.allBookmarks(treeRes).forEach(function (b) {
+          const key = S.transfer.urlKey(b && b.url);
+          if (key) seen.add(key);
+        });
+        const other = S.tree.findOtherRoot(treeRes);
+        for (let i = 0; i < items.length; i++) {
+          const url = S.transfer.urlKey(items[i] && items[i].url);
+          const title = String((items[i] && items[i].title) || url);
+          if (!url) { failed += 1; continue; }
+          if (seen.has(url)) { skipped += 1; continue; }
+          try {
+            await p(api.bookmarks.create, { title: title, url: url, parentId: other ? other.id : undefined });
+            seen.add(url);
+            added += 1;
+          } catch (e) { failed += 1; }
+        }
+        sendResponse({ added: added, skipped: skipped, failed: failed });
+      } catch (e) { sendResponse({ added: added, skipped: skipped, failed: failed, error: String(e) }); }
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
     return true;
   }
 
