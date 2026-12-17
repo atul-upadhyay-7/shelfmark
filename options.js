@@ -56,6 +56,45 @@
     } catch (e) { $('versionChip').textContent = ''; }
   }
 
+  const gecko = hasApi && !!(S.api.runtime.getManifest().browser_specific_settings || {}).gecko;
+  if (gecko) {
+    $('updateSteps').textContent = 'Download and unzip the new Firefox build into the same folder. For a temporary install, use Reload on the existing Shelfmark entry in about:debugging. Firefox removes temporary extensions on restart; do not rely on a temporary install as your only copy of notes or tags.';
+  }
+
+  $('checkUpdate').addEventListener('click', async function () {
+    const button = $('checkUpdate');
+    const status = $('updateStatus');
+    const link = $('updateDownload');
+    link.hidden = true;
+    link.removeAttribute('href');
+    $('releaseLink').href = S.updates.RELEASES;
+    if (!hasApi) { status.textContent = 'Load Shelfmark in your browser to check its installed version.'; return; }
+    button.disabled = true;
+    status.textContent = 'Checking GitHub…';
+    const controller = new AbortController();
+    const timer = setTimeout(function () { controller.abort(); }, 8000);
+    try {
+      const response = await fetch(S.updates.API, {
+        credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer', signal: controller.signal,
+        headers: { accept: 'application/vnd.github+json' }
+      });
+      if (!response.ok) throw new Error('GitHub did not return a release');
+      const update = S.updates.inspect(S.api.runtime.getManifest().version, await response.json(), gecko ? 'firefox' : 'chrome');
+      if (update.order < 0) status.textContent = 'You have a newer build than the latest GitHub release (v' + update.version + ').';
+      else if (!update.order) status.textContent = 'You are up to date (v' + update.version + ').';
+      else {
+        $('releaseLink').href = update.releaseUrl;
+        status.textContent = 'v' + update.version + ' is available. ' + (update.download ? 'Follow the steps below to install it.' : 'The ZIP for this browser is not available yet.');
+        if (update.download) { link.href = update.download; link.hidden = false; }
+      }
+    } catch (e) {
+      status.textContent = 'Could not check for updates. Try again later or open GitHub releases.';
+    } finally {
+      clearTimeout(timer);
+      button.disabled = false;
+    }
+  });
+
   async function load() {
     let s = {};
     if (hasApi) {

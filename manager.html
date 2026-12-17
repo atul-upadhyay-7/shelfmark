@@ -30,7 +30,10 @@
           <span>Duplicates</span><span class="navcount" id="navDuplicates"></span>
         </a>
         <a href="#transfer" data-view="transfer" class="navlink">
-          <span>Import / export</span>
+          <span>Transfer</span>
+        </a>
+        <a href="#insights" data-view="insights" class="navlink">
+          <span>Insights</span>
         </a>
       </nav>
       <div class="sidefoot">
@@ -61,7 +64,7 @@
         <div class="stat"><b class="num" id="statSaved">0</b><span>saved</span></div>
         <div class="stat"><b class="num" id="statIndexed">0</b><span>searchable</span></div>
         <div class="stat"><b class="num" id="statForgotten">0</b><span>forgotten</span></div>
-        <div class="stat"><b class="num" id="statTopics">0</b><span>topics</span></div>
+        <div class="stat"><b class="num" id="statTopics">0</b><span id="statTopicsLabel">topics</span></div>
       </div>
 
       <section id="view-forgotten" class="view" aria-labelledby="h-forgotten">
@@ -107,6 +110,30 @@
         <p class="bulknote" id="bulkNote" hidden aria-live="polite"></p>
         <div class="tagfilter" id="tagFilter" role="group" aria-label="Filter by tag" hidden></div>
         <ul id="forgottenList" class="grid"></ul>
+      </section>
+
+      <section id="view-insights" class="view" hidden aria-labelledby="h-insights">
+        <div class="viewhead">
+          <div>
+            <h1 id="h-insights">Insights</h1>
+            <p class="muted">What the shelf is made of, worked out from your own bookmarks.</p>
+          </div>
+          <span class="count" id="insightsCount" aria-live="polite"></span>
+        </div>
+        <div class="statgrid" id="insightTotals"></div>
+        <div class="insightbox">
+          <h2>How old the saves are</h2>
+          <ul class="bars" id="insightAges"></ul>
+        </div>
+        <div class="insightbox">
+          <h2>Sites you save most</h2>
+          <ul class="bars" id="insightHosts"></ul>
+        </div>
+        <div class="insightbox">
+          <h2>Topics</h2>
+          <ul class="bars" id="insightTopics"></ul>
+        </div>
+        <p class="muted" id="insightNote"></p>
       </section>
 
       <section id="view-transfer" class="view" hidden aria-labelledby="h-transfer">
@@ -206,6 +233,7 @@
     <a href="#topics" data-view="topics">Topics</a>
     <a href="#duplicates" data-view="duplicates">Duplicates</a>
     <a href="#transfer" data-view="transfer">Transfer</a>
+    <a href="#insights" data-view="insights">Insights</a>
   </nav>
 
   <script src="lib/theme.js"></script>
@@ -218,6 +246,7 @@
   <script src="lib/searches.js"></script>
   <script src="lib/notes.js"></script>
   <script src="lib/transfer.js"></script>
+  <script src="lib/insights.js"></script>
   <script src="lib/search.js"></script>
   <script src="lib/remind.js"></script>
   <script src="lib/store.js"></script>

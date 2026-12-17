@@ -10,6 +10,12 @@ All notable changes to Shelfmark are recorded here. The format follows
 
 ### Added
 
+- A command palette, dark mode, and layouts that work at narrow widths.
+- Duplicate suggestions; bulk move and removal on Forgotten saves; local tags and notes; and saved searches.
+- JSON and browser-bookmark HTML import/export, plus Insights for save ages, sites, and topic counts.
+- An on-demand update check in Settings for GitHub ZIP releases. Existing unpacked installs need one manual in-place upgrade before the check appears.
+
+
 - The extension now records every page it could not index, with the reason and
   when it happened, and the manager names them instead of only counting the
   successes. "Index my saved pages now" retries those pages with a 45 second
