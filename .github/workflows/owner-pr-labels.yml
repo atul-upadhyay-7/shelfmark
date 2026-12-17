@@ -6,21 +6,23 @@
 # even when another workflow labels it on the way in.
 #
 # Two entry points:
-#   pull_request_target  strips the labels of the pull request that fired the
-#                        event, when its author is the repository owner.
-#   workflow_dispatch    sweeps every pull request the owner authored, open and
-#                        merged, and strips each one. This is the repair path
-#                        for anything labelled before this workflow existed.
+#   pull_request       strips the labels of the pull request that fired the
+#                      event, when its author is the repository owner.
+#   workflow_dispatch  sweeps every pull request the owner authored, open and
+#                      merged, and strips each one. This is the repair path for
+#                      anything labelled before this workflow existed.
 #
-# pull_request_target is used so the label can still be removed when the label
-# was added by a run holding only a read token. This workflow never checks out
-# or runs pull request code, it reads no file from the pull request, and it
-# touches nothing but labels on the owner's own pull requests.
+# pull_request is used rather than pull_request_target because GitHub blocks
+# pull_request_target on public repositories by default. The owner's pull
+# requests come from branches in this repository, so the token carries write
+# access; a pull request from a fork gets a read token, and it is skipped by the
+# author check anyway. This workflow never checks out or runs pull request code
+# and touches nothing but labels on the owner's own pull requests.
 
 name: Owner pull requests stay label-free
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, reopened, labeled, synchronize]
   workflow_dispatch:
 
