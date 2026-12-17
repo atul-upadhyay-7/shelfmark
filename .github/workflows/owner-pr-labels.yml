@@ -1,0 +1,48 @@
+# The owner's own pull requests carry no labels.
+#
+# Labels here are for contributors: they mark someone else's pull request for
+# review, for Winter of Code, or for the automation that opened it. A pull
+# request the repository owner opened is housekeeping, so it stays unlabelled
+# even when another workflow labels it on the way in.
+#
+# pull_request_target is used so the label can still be removed when the label
+# was added by a run holding only a read token. This workflow never checks out
+# or runs pull request code, and it touches nothing but the labels on the
+# owner's own pull requests.
+
+name: Owner pull requests stay label-free
+
+on:
+  pull_request_target:
+    types: [opened, reopened, labeled, synchronize]
+
+permissions:
+  contents: read
+
+jobs:
+  strip:
+    if: github.event.pull_request.user.login == github.repository_owner
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - name: Remove every label from the owner's pull request
+        uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8.0.0
+        with:
+          script: |
+            async function main() {
+              const { owner, repo } = context.repo;
+              const issue_number = context.payload.pull_request.number;
+              const { data: labels } = await github.rest.issues.listLabelsOnIssue({ owner, repo, issue_number });
+              if (!labels.length) {
+                core.info(`#${issue_number} already has no labels`);
+                return;
+              }
+              for (const label of labels) {
+                await github.rest.issues.removeLabel({ owner, repo, issue_number, name: label.name });
+                core.info(`Removed "${label.name}" from #${issue_number}`);
+              }
+            }
+
+            main().catch((err) => core.setFailed(err && err.message ? err.message : String(err)));
