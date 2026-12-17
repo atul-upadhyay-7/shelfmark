@@ -266,22 +266,37 @@ api.bookmarks.onCreated.addListener(function (id, node) {
   }).catch(function () {});
 });
 
-api.bookmarks.onRemoved.addListener(function (id, info) {
-  (async function () {
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const gone = meta[id];
-      if (gone && gone.url) await S.indexLog.clear(indexStorage(), gone.url).catch(function () {});
-    } catch (e) {}
+let removalQueue = Promise.resolve();
 
-    try {
-      const meta = await S.forgotten.loadMeta();
-      const m = meta[id];
-      if (m && m.url) await S.store.deletePage(m.url).catch(function () {});
-      delete meta[id];
-      await S.forgotten.saveMeta(meta);
-    } catch (e) {}
-  }).catch(function (error) { console.error('Shelfmark: a background task failed', error); });
+function cleanRemovedBookmarks(records) {
+  const work = removalQueue.then(async function () {
+    const meta = await S.forgotten.loadMeta();
+    const urls = new Set();
+    records.forEach(function (record) {
+      const previous = meta[record.id];
+      const url = record.url || (previous && previous.url);
+      if (url) urls.add(url);
+      delete meta[record.id];
+    });
+    await S.forgotten.saveMeta(meta);
+    if (!urls.size) return;
+    const tree = await p(api.bookmarks.getTree);
+    const kept = new Set(S.tree.allBookmarks(tree).map(function (b) { return b.url; }));
+    for (const url of urls) {
+      if (kept.has(url)) continue;
+      await S.store.deletePage(url);
+      await S.indexLog.clear(indexStorage(), url);
+    }
+    announceState();
+  });
+  removalQueue = work.catch(function () {});
+  return work;
+}
+
+api.bookmarks.onRemoved.addListener(function (id, info) {
+  const node = (info && info.node) || { id: id };
+  const records = [node].concat(S.tree.allBookmarks(node.children || []));
+  S.settle(cleanRemovedBookmarks(records), 'cleaning up removed bookmarks');
 });
 
 api.bookmarks.onChanged.addListener(function (id, changeInfo) {
@@ -371,6 +386,74 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
         indexFailureSummary: summary
       });
     })().catch(function (e) { sendResponse({ error: String(e) }); });
+    return true;
+  }
+
+  if (msg.type === 'folders') {
+    (async function () {
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const other = S.tree.findOtherRoot(treeRes);
+        const parent = other && S.tree.findChildFolder(other, PARENT_FOLDER);
+        const folders = ((parent && parent.children) || [])
+          .filter(function (n) { return !n.url; })
+          .map(function (n) {
+            const kids = n.children || [];
+            return { title: n.title || '', count: kids.filter(function (c) { return c.url; }).length };
+          })
+          .sort(function (a, b) { return b.count - a.count || a.title.localeCompare(b.title); });
+        sendResponse({ folders: folders });
+      } catch (e) { sendResponse({ folders: [], error: String(e) }); }
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
+    return true;
+  }
+
+  // Moving a hand-picked set into a folder the person chose, not the one the
+  // classifier would pick, so this does not go through organizeBookmark.
+  if (msg.type === 'moveBookmarks') {
+    (async function () {
+      const ids = Array.isArray(msg.ids) ? msg.ids : [];
+      const folder = String(msg.folder || '');
+      if (!ids.length || !folder) { sendResponse({ moved: 0 }); return; }
+      let moved = 0;
+      try {
+        const treeRes = await p(api.bookmarks.getTree);
+        const other = S.tree.findOtherRoot(treeRes);
+        if (!other) { sendResponse({ moved: 0, error: 'no Other bookmarks folder' }); return; }
+        const targetId = await ensureFolderPath(other.id, [PARENT_FOLDER, folder]);
+        for (let i = 0; i < ids.length; i++) {
+          try {
+            await p(api.bookmarks.move, ids[i], { parentId: targetId });
+            moved += 1;
+          } catch (e) { /* one gone bookmark must not stop the rest */ }
+        }
+        sendResponse({ moved: moved, folder: folder });
+      } catch (e) { sendResponse({ moved: moved, error: String(e) }); }
+    })().catch(function (e) { sendResponse({ error: String(e) }); });
+    return true;
+  }
+
+  if (msg.type === 'removeBookmarks') {
+    (async function () {
+      const requested = Array.isArray(msg.ids) ? msg.ids : [];
+      const ids = [...new Set(requested.filter(function (id) { return typeof id === 'string' && id; }))];
+      const removed = [];
+      for (const id of ids) {
+        try {
+          const found = await p(api.bookmarks.get, id);
+          const node = found && found[0];
+          if (!node || !node.url) continue;
+          await p(api.bookmarks.remove, id);
+          removed.push({ id: id, url: node.url });
+        } catch (e) { /* Leave the bookmark and its local data intact. */ }
+      }
+      let cleanupFailed = false;
+      if (removed.length) {
+        try { await cleanRemovedBookmarks(removed); }
+        catch (e) { cleanupFailed = true; }
+      }
+      sendResponse({ removedIds: removed.map(function (node) { return node.id; }), cleanupFailed: cleanupFailed });
+    })().catch(function () { sendResponse({ removedIds: [] }); });
     return true;
   }
 
@@ -555,4 +638,3 @@ api.runtime.onMessage.addListener(function (msg, sender, sendResponse) {
 
   return false;
 });
-
