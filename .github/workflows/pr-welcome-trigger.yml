@@ -1,0 +1,22 @@
+# Nothing is posted from here. This workflow exists so the welcome comment has an
+# event to hang from: GitHub blocks pull_request_target on public repositories by
+# default, and a pull_request run from a fork carries a read-only token, so the
+# comment is posted by the workflow_run consumer in the base repository instead.
+
+name: First pull request trigger
+
+on:
+  pull_request:
+    types: [opened]
+
+permissions:
+  contents: read
+
+jobs:
+  note:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Record the pull request number
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: echo "opened $PR_NUMBER"
