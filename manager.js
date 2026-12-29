@@ -90,6 +90,12 @@
     });
   }
 
+  // Keep the active view and its query in the hash when skipping navigation.
+  document.querySelector('.skip').addEventListener('click', function (e) {
+    e.preventDefault();
+    $('main').focus();
+  });
+
   window.addEventListener('hashchange', route);
 
   async function route() {
@@ -229,6 +235,7 @@
       if (opts.onTag) {
         const tagBtn = document.createElement('button');
         tagBtn.type = 'button';
+        tagBtn.id = 'tag-bookmark-' + item.id;
         tagBtn.className = 'ghost';
         tagBtn.textContent = 'Tag';
         tagBtn.addEventListener('click', function () {
@@ -238,13 +245,19 @@
           input.type = 'text';
           input.placeholder = 'tag name';
           input.setAttribute('aria-label', 'Tag ' + (item.title || item.url || 'this bookmark'));
-          const commit = function () {
-            const value = input.value;
-            if (value && value.trim() && opts.onTag) opts.onTag(item.id, value);
-          };
+          function finish(save, restoreFocus) {
+            input.removeEventListener('blur', commit);
+            wrap.replaceWith(tagBtn);
+            if (save && input.value.trim()) opts.onTag(item.id, input.value);
+            // Saving rebuilds the list, so focus the current button for this bookmark.
+            if (restoreFocus) $(tagBtn.id)?.focus();
+          }
+          function commit() { finish(true, false); }
           input.addEventListener('keydown', function (e) {
-            if (e.key === 'Enter') { e.preventDefault(); commit(); }
-            if (e.key === 'Escape') { e.preventDefault(); wrap.remove(); }
+            if (e.isComposing || (e.key !== 'Enter' && e.key !== 'Escape')) return;
+            e.preventDefault();
+            e.stopPropagation();
+            finish(e.key === 'Enter', true);
           });
           input.addEventListener('blur', commit);
           wrap.appendChild(input);
