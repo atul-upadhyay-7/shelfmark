@@ -203,6 +203,7 @@ async function openPopup() {
     });
     return 'window';
   } catch (e) {
+    console.error('Shelfmark: failed to open popup', e);
     return null;
   }
 }
@@ -260,9 +261,19 @@ api.bookmarks.onCreated.addListener(function (id, node) {
 
   decided.then(function (open) {
     if (!open) return;
+
     // Give the sorter a moment so the popup can name the folder it landed in.
     setTimeout(function () {
-      rememberSave(id, node).then(function () { openPopup(); }).catch(function () {});
+      rememberSave(id, node)
+        .then(function () {
+          return openPopup();
+        })
+        .catch(function (error) {
+          console.error(
+            'Shelfmark: failed to prepare popup after saving bookmark',
+            error
+          );
+        });
     }, 700);
   }).catch(function () {});
 });
