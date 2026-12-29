@@ -16,6 +16,9 @@
 #
 # What gets applied:
 #   - A merged contributor pull request is assigned to its author.
+#   - If that pull request names no closing reference, the one open issue its
+#     author was assigned before opening it is closed. With none or several, it
+#     does nothing and says so; nothing is ever guessed.
 #   - woc-2027 marks a Winter of Code 2027 contribution. Every pull request from
 #     someone other than the repository owner gets it, because this repository is
 #     in the program and its outside pull requests are program contributions. The
@@ -310,6 +313,64 @@ jobs:
               await apply(issue, wanted);
             }
 
+            // GitHub closes an issue by itself when the pull request body names it
+            // ("Closes #12"). This is the same rule, used only to notice that the
+            // author already did that, so the fallback below leaves it alone.
+            function namesClosingReference(body) {
+              return /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\b[^\n]{0,40}?#\d+/i.test(String(body || ''));
+            }
+
+            // A merged contributor pull request that names no issue still solves the
+            // issue its author was given, so that issue is closed here. It closes
+            // only when exactly one open issue is assigned to the author and that
+            // assignment happened before the pull request was opened. None, or
+            // several, and nothing happens: a wrong issue closed is worse than one
+            // left open.
+            async function closeAssignedIssue(pr) {
+              const { owner, repo } = context.repo;
+              const login = pr.user && pr.user.login;
+              if (!login || !pr.merged_at) return;
+              if (namesClosingReference(pr.body)) {
+                core.notice(`#${pr.number} names the issue it closes; nothing to do`);
+                return;
+              }
+              const res = await github.rest.issues.listForRepo({
+                owner,
+                repo,
+                state: 'open',
+                assignee: login,
+                per_page: 100
+              });
+              const open = ((res && res.data) || []).filter((issue) => issue && !issue.pull_request);
+              const openedAt = new Date(pr.created_at).getTime();
+              const eligible = [];
+              for (const issue of open) {
+                let assignedBefore = false;
+                try {
+                  const timeline = await github.rest.issues.listEventsForTimeline({
+                    owner,
+                    repo,
+                    issue_number: issue.number,
+                    per_page: 100
+                  });
+                  assignedBefore = ((timeline && timeline.data) || []).some((event) =>
+                    event && event.event === 'assigned' &&
+                    event.assignee && String(event.assignee.login || '').toLowerCase() === login.toLowerCase() &&
+                    new Date(event.created_at).getTime() <= openedAt);
+                } catch (err) {
+                  core.notice(`Could not read the history of #${issue.number}: ${err && err.message}`);
+                }
+                if (assignedBefore) eligible.push(issue);
+              }
+              if (eligible.length !== 1) {
+                core.notice(`#${pr.number} closes nothing by itself, and ${login} has ${eligible.length} issue(s) assigned before it was opened; leaving them alone`);
+                return;
+              }
+              const issue = eligible[0];
+              await github.rest.issues.update({ owner, repo, issue_number: issue.number, state: 'closed', state_reason: 'completed' });
+              core.notice(`Closed #${issue.number}: it was assigned to ${login} and #${pr.number} solved it`);
+            }
+
             async function labelPullRequest(pr) {
               if (pr.user && pr.user.type === 'Bot') return;
               // The owner's own pull requests carry no labels.
@@ -327,6 +388,7 @@ jobs:
               for (const label of typesFromTitle(pr.title)) wanted.add(label);
               await apply(pr, wanted);
               await assignToAuthor(pr);
+              await closeAssignedIssue(pr);
             }
 
             // A merge puts one commit on main: the merge commit, or the single
