@@ -77,6 +77,26 @@ test('someone whose pull request was merged shows up even with no commits listed
   assert.equal(rows[0].merged, 1);
 });
 
+test('the repository owner is left out of the table and of the avatars row', () => {
+  const rows = C.collect(people, pulls, [
+    { number: 40, assignees: [{ login: 'atul-upadhyay-7', type: 'User' }] }
+  ], 'atul-upadhyay-7');
+  assert.deepEqual(rows.map((r) => r.login), ['Senthil455']);
+  const md = C.table(rows);
+  assert.equal(md.includes('atul-upadhyay-7'), false);
+  const html = C.faces(rows);
+  assert.equal(html.includes('atul-upadhyay-7'), false);
+  assert.ok(html.includes('Senthil455'));
+});
+
+test('the owner is matched whatever the case, and only the owner', () => {
+  const rows = C.collect([], [
+    { number: 1, merged_at: '2026-12-10T00:00:00Z', user: { login: 'Atul-Upadhyay-7', type: 'User' } },
+    { number: 2, merged_at: '2026-12-11T00:00:00Z', user: { login: 'atul-upadhyay-8', type: 'User' } }
+  ], [], 'atul-upadhyay-7');
+  assert.deepEqual(rows.map((r) => r.login), ['atul-upadhyay-8']);
+});
+
 test('the table has a row per person and a total line', () => {
   const rows = C.collect(people, pulls);
   const md = C.table(rows);
@@ -84,12 +104,12 @@ test('the table has a row per person and a total line', () => {
   assert.equal(lines[0], '| Contributor | Merged pull requests | Issues closed | Commits | First merged pull request |');
   assert.equal(lines[2], '| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 2 | 0 | 192 | 2026-12-10 |');
   assert.equal(lines[3], '| [@Senthil455](https://github.com/Senthil455) | 1 | 0 | 1 | 2026-12-14 |');
-  assert.equal(lines[5], '2 contributors, 3 merged pull requests, 0 issues closed, 193 commits on main. Sorted by merged pull requests, then issues closed.');
+  assert.equal(lines[5], '2 contributors, 3 merged pull requests, 0 issues closed and 193 commits between them. Sorted by merged pull requests, then issues closed.');
 });
 
 test('one contributor reads as one, not as 1 contributors', () => {
   const md = C.table(C.collect([{ login: 'solo', type: 'User', contributions: 1 }], []));
-  assert.match(md, /1 contributor, 0 merged pull requests, 0 issues closed, 1 commit on main\./);
+  assert.match(md, /1 contributor, 0 merged pull requests, 0 issues closed and 1 commit between them\./);
 });
 
 test('an empty list says so instead of printing an empty table', () => {
