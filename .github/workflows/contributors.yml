@@ -60,6 +60,15 @@ jobs:
             echo "A pull request for the refreshed table is already open; the branch is updated."
             exit 0
           fi
-          gh pr create --base main --head leaderboard/auto \
+          if gh pr create --base main --head leaderboard/auto \
             --title "Rebuild the contributor leaderboard" \
-            --body "The scheduled leaderboard run found a change in the contributor table. Merging this updates README.md and nothing else."
+            --body "The scheduled leaderboard run found a change in the contributor table. Merging this updates README.md and nothing else."; then
+            echo "Opened a pull request for the refreshed table."
+            exit 0
+          fi
+          # GitHub refuses pull requests opened by a workflow unless the repository
+          # allows it under Settings, Actions, General. The branch is already
+          # pushed, so the table is one click away: the repository shows a
+          # "Compare and pull request" button for leaderboard/auto.
+          echo "::error title=Open the leaderboard pull request by hand::The branch leaderboard/auto is pushed but this workflow is not allowed to open pull requests. Allow it under Settings, Actions, General, or open the pull request from the branch banner."
+          exit 0
