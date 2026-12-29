@@ -19,7 +19,7 @@ walks through the whole flow from claiming an issue to getting it merged.
 2. **Do not take another contributor's issue.** If someone else opened it, or is
    already assigned, it is theirs. Open your own issue if you have found something.
 3. **To get an issue, comment `/assign`.** The workflow assigns it if it is free and
-   you are not already holding one.
+   you are not already holding two.
 4. **To get a pull request merged, explain your approach on the Discord channel
    first.** Post what you plan to change and why, then open the pull request. A
    maintainer reviews it after that. A pull request that arrives without that
@@ -69,13 +69,13 @@ runs the same commands on Node 20 and 22.
 
 ## Claim an issue before you start
 
-One issue at a time, per person. That is not distrust: there are a handful of
+Two issues at a time, per person. That is not distrust: there are a handful of
 starter issues and plenty of people arriving for Winter of Code, so one person
-sitting on three of them leaves newcomers with nothing to pick.
+sitting on five of them leaves newcomers with nothing to pick.
 
 - Comment `/assign` on its own line to claim an issue. A workflow in
   `.github/workflows/issue-claims.yml` assigns it to you if it is free and you
-  are not already holding one.
+  are not already holding two.
 - Comment `/unassign` to hand an issue back. You do not need permission, and
   nobody will mind. A one-line reason helps the next person.
 - If you are blocked, say so on the issue and keep it. Waiting on a review is
@@ -83,7 +83,7 @@ sitting on three of them leaves newcomers with nothing to pick.
 - Maintainers are exempt from the limit.
 
 If you assign yourself from the GitHub interface instead, the same rule still
-applies: the workflow releases the extra one and says why.
+applies: the workflow releases the extras and says why.
 
 ## What to work on
 
@@ -120,3 +120,4 @@ that fetches a page you bookmarked so its text can be indexed locally.
 - [Architecture](docs/ARCHITECTURE.md): how the worker, pages and storage fit together.
 - [Releasing](docs/RELEASING.md): version bump, changelog and zips.
 - [Changelog](CHANGELOG.md): what changed and when.
+
