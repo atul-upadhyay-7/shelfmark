@@ -32,13 +32,15 @@ function extractScript() {
 // pullRequests: what the commit lookup returns, keyed by commit sha.
 async function run({ payload, action = 'opened', files = {}, pullRequests = {}, lookup }) {
   const calls = [];
+  const assigns = [];
   const notices = [];
   const context = { payload: { action, ...payload }, repo: { owner: 'atul-upadhyay-7', repo: 'shelfmark' } };
   const github = {
     rest: {
       issues: {
         get: async () => ({ data: lookup || context.payload.issue || {} }),
-        addLabels: async (args) => { calls.push(args); return {}; }
+        addLabels: async (args) => { calls.push(args); return {}; },
+        addAssignees: async (args) => { assigns.push(args); return {}; }
       },
       pulls: {
         listFiles: async ({ pull_number }) => ({ data: (files[pull_number] || []).map((filename) => ({ filename })) })
@@ -52,7 +54,7 @@ async function run({ payload, action = 'opened', files = {}, pullRequests = {}, 
   new Function('context', 'github', 'core', extractScript())(context, github, core);
   // The script calls main() itself and reports through core.notice or setFailed.
   await new Promise((r) => setTimeout(r, 40));
-  return { calls, notices };
+  return { calls, assigns, notices };
 }
 
 function applied(result, index = 0) {
@@ -268,7 +270,15 @@ const cases = [
     name: 'merge commit, the owner\'s own pull request',
     payload: push('o1'),
     pullRequests: { o1: [merged(62, prBody({ woc: true, ticks: ['Bug fix'] }), { user: { type: 'User', login: 'atul-upadhyay-7' } })] },
-    expect: [[]]
+    expect: [[]],
+    assign: []
+  },
+  {
+    name: 'merge commit, a contributor pull request is labelled and assigned to its author',
+    payload: push('o2'),
+    pullRequests: { o2: [merged(63, 'Fixes the popup promise.', { title: 'fix: handle popup opening promise', user: { type: 'User', login: 'Tejoshkumar' } })] },
+    expect: [['bug', 'woc-2027']],
+    assign: [['Tejoshkumar']]
   },
 
   // Pushes that are not a pull request merge.
@@ -284,6 +294,9 @@ const cases = [
 for (const c of cases) {
   test('labelling: ' + c.name, async () => {
     const result = await run(c);
+    if (c.assign) {
+      assert.deepStrictEqual(result.assigns.map((a) => a.assignees.slice().sort()), c.assign);
+    }
     if (c.expect.length === 0) {
       assert.strictEqual(result.calls.length, 0);
       return;
