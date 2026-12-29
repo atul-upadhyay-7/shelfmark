@@ -10,7 +10,10 @@
 #     contributor code. It also needs no repository Actions setting.
 #
 # What gets applied:
-#   - woc-2027 marks a Winter of Code 2027 contribution.
+#   - woc-2027 marks a Winter of Code 2027 contribution. Every pull request from
+#     someone other than the repository owner gets it, because this repository is
+#     in the program and its outside pull requests are program contributions. The
+#     owner's own pull requests stay unlabelled.
 #   - A type label says what kind of change it is: bug, enhancement,
 #     documentation, tests, refactor, accessibility, and the two path labels the
 #     repository already uses, github_actions and dependencies.
@@ -45,6 +48,29 @@ jobs:
         with:
           script: |
             const WOC = 'woc-2027';
+            const OWNER_LOGIN = 'atul-upadhyay-7';
+
+            // The prefix a pull request title usually carries. Contributors write
+            // "fix: ..." or "feat(scope): ..." far more often than they tick a
+            // box in the template, so the title is the fallback that keeps a
+            // merged contribution from landing with no type label at all.
+            const TITLE_PREFIX_RULES = [
+              { label: 'bug', pattern: /^\s*(?:fix|bugfix|hotfix)(?:\([^)]*\))?!?:/i },
+              { label: 'enhancement', pattern: /^\s*(?:feat|feature)(?:\([^)]*\))?!?:/i },
+              { label: 'documentation', pattern: /^\s*(?:docs?|documentation)(?:\([^)]*\))?!?:/i },
+              { label: 'tests', pattern: /^\s*(?:tests?)(?:\([^)]*\))?!?:/i },
+              { label: 'refactor', pattern: /^\s*(?:refactor|cleanup|chore)(?:\([^)]*\))?!?:/i },
+              { label: 'github_actions', pattern: /^\s*ci(?:\([^)]*\))?!?:/i },
+              { label: 'dependencies', pattern: /^\s*(?:deps|dependencies)(?:\([^)]*\))?!?:/i }
+            ];
+
+            function typesFromTitle(title) {
+              const found = new Set();
+              for (const rule of TITLE_PREFIX_RULES) {
+                if (rule.pattern.test(String(title || ''))) found.add(rule.label);
+              }
+              return found;
+            }
             const MAX_FILES = 300;
             const MAX_LABELS = 5;
             const MAX_PULLS = 3;
@@ -262,11 +288,19 @@ jobs:
 
             async function labelPullRequest(pr) {
               if (pr.user && pr.user.type === 'Bot') return;
+              // The owner's own pull requests carry no labels.
+              if (pr.user && String(pr.user.login || '').toLowerCase() === OWNER_LOGIN) {
+                core.notice(`Skipped #${pr.number}: the owner's own pull request`);
+                return;
+              }
               const text = slice(pr.body);
               const wanted = new Set();
-              if (saysYes(text)) wanted.add(WOC);
+              // Every pull request from someone else is a Winter of Code
+              // contribution, whether or not the template box was ticked.
+              wanted.add(WOC);
               for (const label of typesFromBody(text)) wanted.add(label);
               for (const label of typesFromPaths(await changedFiles(pr.number))) wanted.add(label);
+              for (const label of typesFromTitle(pr.title)) wanted.add(label);
               await apply(pr, wanted);
             }
 
@@ -315,3 +349,4 @@ jobs:
             }
 
             main().catch((err) => core.setFailed(err && err.message ? err.message : String(err)));
+
