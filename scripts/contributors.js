@@ -29,7 +29,10 @@ async function page(url) {
       break;
     }
   }
-  return { rows: await res.json(), next: next };
+  const body = await res.json();
+  // A search response wraps its rows in items; a plain list endpoint returns them.
+  const rows = Array.isArray(body) ? body : (body && body.items) || [];
+  return { rows: rows, next: next };
 
 }
 
@@ -44,11 +47,29 @@ async function all(url) {
   return out;
 }
 
+// Search is the only listing that answers the two questions exactly: how many
+// pull requests are merged, and how many issues are closed. The plain lists mix
+// pull requests into the issues, and their order and paging decide what a run
+// sees, which is how a table once came out with zero issues closed.
+function search(query) {
+  return all('https://api.github.com/search/issues?q=' + encodeURIComponent(query) + '&per_page=100');
+}
+
 async function main() {
   const contributors = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contributors?per_page=100');
-  const pulls = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/pulls?state=closed&per_page=100');
-  const issues = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/issues?state=closed&per_page=100');
-  const rows = C.collect(contributors, pulls, issues);
+  const merged = await search('repo:' + OWNER + '/' + REPO + ' is:pr is:merged');
+  const closedIssues = await search('repo:' + OWNER + '/' + REPO + ' is:issue is:closed');
+  const pulls = merged.map(function (item) {
+    return {
+      number: item.number,
+      merged_at: (item.pull_request && item.pull_request.merged_at) || null,
+      user: item.user
+    };
+  });
+  const issues = closedIssues;
+  console.log('Fetched ' + contributors.length + ' contributors, ' + pulls.length +
+    ' merged pull requests, ' + issues.length + ' closed issues.');
+  const rows = C.collect(contributors, pulls, issues, OWNER);
   const block = [START, C.faces(rows), '', C.table(rows), END].join('\n');
 
   const readme = fs.readFileSync(README, 'utf8');
