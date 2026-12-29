@@ -1,4 +1,4 @@
-# One issue at a time.
+# Two issues at a time.
 #
 # /assign    claims the issue for the commenter, only when it has no assignee.
 # /unassign  releases the commenter, and only the commenter.
@@ -39,13 +39,13 @@ jobs:
       contents: read
       issues: write
     env:
-      MAX_OPEN_ISSUES: '1'
+      MAX_OPEN_ISSUES: '2'
     steps:
-      - name: Enforce one issue at a time
+      - name: Enforce the open-issue limit
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
           script: |
-            const MAX = Number(process.env.MAX_OPEN_ISSUES || '1');
+            const MAX = Number(process.env.MAX_OPEN_ISSUES || '2');
             const DISCORD_INVITE = 'https://discord.gg/5TGjDxAPeB';
 
             async function main() {
@@ -90,7 +90,7 @@ jobs:
                   '- Star this repository, so the updates on it reach you.',
                 ];
                 lines.push(`- Join the server, where pull requests get reviewed: ${DISCORD_INVITE}`);
-                lines.push('', 'One issue at a time: finish this one, or hand it back with `/unassign`, before claiming another. If you get stuck, say so here rather than going quiet.');
+                lines.push('', 'Two issues at a time: finish one, or hand it back with `/unassign`, before claiming a third. If you get stuck, say so here rather than going quiet.');
                 return lines.join('\n');
               }
 
@@ -140,13 +140,13 @@ jobs:
 
               if (await isMaintainer(actor)) {
                   await github.rest.issues.addAssignees({ owner, repo, issue_number: issue.number, assignees: [actor] });
-                  await say(issue.number, `Assigned to @${actor}. Maintainers are exempt from the one-at-a-time rule.`);
+                  await say(issue.number, `Assigned to @${actor}. Maintainers are exempt from the open-issue limit.`);
                   return;
                 }
 
                 const held = await openIssuesFor(actor);
                 if (held.length >= MAX) {
-                  await say(issue.number, `@${actor} you already have ${held.length} open issue assigned here, and the rule is one at a time so the backlog stays open to everyone:\n\n${listLinks(held)}\n\nFinish that one, or comment \`/unassign\` on it to hand it back, then comment \`/assign\` here again.`);
+                  await say(issue.number, `@${actor} you already have ${held.length} open issues assigned here, and the limit is ${MAX} so the backlog stays open to everyone:\n\n${listLinks(held)}\n\nFinish that one, or comment \`/unassign\` on it to hand it back, then comment \`/assign\` here again.`);
                   return;
                 }
 
@@ -166,7 +166,7 @@ jobs:
                 if (others.length < MAX) return;
 
                 await github.rest.issues.removeAssignees({ owner, repo, issue_number: issue.number, assignees: [assignee.login] });
-                await say(issue.number, `@${assignee.login} was already assigned to ${others.length} open issue here, and the rule is one at a time:\n\n${listLinks(others)}\n\nSo this one was released rather than held. Finish that one, or comment \`/unassign\` on it, then comment \`/assign\` here.`);
+                await say(issue.number, `@${assignee.login} was already assigned to ${others.length} open issues here, and the limit is ${MAX}:\n\n${listLinks(others)}\n\nSo this one was released rather than held. Finish that one, or comment \`/unassign\` on it, then comment \`/assign\` here.`);
                 return;
               }
 
@@ -190,7 +190,7 @@ jobs:
                 const keep = sorted.slice(0, MAX);
                 for (const issue of sorted.slice(MAX)) {
                   await github.rest.issues.removeAssignees({ owner, repo, issue_number: issue.number, assignees: [login] });
-                  await say(issue.number, `@${login} was assigned to ${held.length} open issues here and the rule is one at a time, so this one was released. Still held: ${keep.map((i) => '#' + i.number).join(', ')}. Comment \`/assign\` here when you are free.`);
+                  await say(issue.number, `@${login} was assigned to ${held.length} open issues here and the limit is ${MAX}, so this one was released. Still held: ${keep.map((i) => '#' + i.number).join(', ')}. Comment \`/assign\` here when you are free.`);
                   released += 1;
                 }
               }
@@ -198,3 +198,4 @@ jobs:
             }
 
             main().catch((err) => core.setFailed(err && err.message ? err.message : String(err)));
+
