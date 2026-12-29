@@ -1,13 +1,13 @@
 # Keeps the leaderboard at the top of README.md in step with GitHub.
 #
-# It counts merged pull requests, issues closed and commits, and commits only when
-# the numbers actually changed, so a quiet day leaves no commit behind. A commit
-# made with the job's own token does not start another workflow run, so it cannot
-# loop against the other workflows.
+# It counts merged pull requests, issues closed and commits, and does nothing when
+# the numbers are unchanged, so a quiet day leaves no commit and no pull request
+# behind.
 #
-# If the push is refused, the step reports the reason as an annotation and ends
-# green instead of leaving a red run every day: the table in the repository is
-# still correct, it is only a day behind until someone looks.
+# main only accepts changes through a pull request with the two required checks
+# passing, so this opens one instead of pushing to main: the branch is fixed
+# (leaderboard/auto) and updated in place, and a second pull request is never
+# opened while one is still waiting.
 
 name: Leaderboard
 
@@ -28,6 +28,7 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      pull-requests: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -37,22 +38,28 @@ jobs:
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/contributors.js
-      - name: Commit only when it changed
+      - name: Open a pull request when the table changed
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           if git diff --quiet -- README.md; then
             echo "The leaderboard is already up to date."
             exit 0
           fi
-          echo "The table changed; committing it."
+          echo "The table changed; preparing a pull request."
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b leaderboard/auto
           git add README.md
           git commit -m "Rebuild the contributor leaderboard"
-          if git push origin HEAD:main > /tmp/push.log 2>&1; then
-            echo "Pushed the regenerated table."
+          if ! git push --force origin leaderboard/auto > /tmp/push.log 2>&1; then
+            echo "::error title=Could not push the leaderboard branch::$(tail -3 /tmp/push.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r//g')"
             exit 0
           fi
-          reason=$(tail -5 /tmp/push.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r//g')
-          echo "::error title=Could not push the leaderboard::${reason}"
-          echo "The table was rebuilt but not committed. Nothing else ran."
-          exit 0
+          if gh pr list --head leaderboard/auto --state open --json number --jq 'length' | grep -qv '^0$'; then
+            echo "A pull request for the refreshed table is already open; the branch is updated."
+            exit 0
+          fi
+          gh pr create --base main --head leaderboard/auto \
+            --title "Rebuild the contributor leaderboard" \
+            --body "The scheduled leaderboard run found a change in the contributor table. Merging this updates README.md and nothing else."
