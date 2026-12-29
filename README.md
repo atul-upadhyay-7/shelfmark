@@ -16,17 +16,17 @@ then commits, so a small, real contribution is not buried under a long tail of
 small commits. It is rebuilt from GitHub by `npm run contributors`, which a
 scheduled workflow runs every day, so nobody has to keep it current by hand.
 
-## Contributors
-
 <!-- contributors:start -->
-<p><a href="https://github.com/atul-upadhyay-7" title="atul-upadhyay-7"><img src="https://avatars.githubusercontent.com/u/157039069?v=4&s=64" width="40" height="40" alt="atul-upadhyay-7"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a></p>
+<p><a href="https://github.com/atul-upadhyay-7" title="atul-upadhyay-7"><img src="https://avatars.githubusercontent.com/u/157039069?v=4&s=64" width="40" height="40" alt="atul-upadhyay-7"></a> <a href="https://github.com/Vuap12" title="Vuap12"><img src="https://avatars.githubusercontent.com/u/180910092?v=4&s=64" width="40" height="40" alt="Vuap12"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a> <a href="https://github.com/Tejoshkumar" title="Tejoshkumar"><img src="https://avatars.githubusercontent.com/u/220753803?v=4&s=64" width="40" height="40" alt="Tejoshkumar"></a></p>
 
-| Contributor | Commits | Merged pull requests | First merged pull request |
-| --- | --- | --- | --- |
-| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 192 | 7 | 2026-12-10 |
-| [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 2026-12-14 |
+| Contributor | Merged pull requests | Issues closed | Commits | First merged pull request |
+| --- | --- | --- | --- | --- |
+| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 21 | 0 | 315 | 2026-12-10 |
+| [@Vuap12](https://github.com/Vuap12) | 1 | 1 | 3 | 2026-12-29 |
+| [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 1 | 2026-12-14 |
+| [@Tejoshkumar](https://github.com/Tejoshkumar) | 1 | 1 | 1 | 2026-12-29 |
 
-2 contributors, 193 commits on main, 8 merged pull requests. Sorted by commits.
+4 contributors, 24 merged pull requests, 3 issues closed, 320 commits on main. Sorted by merged pull requests, then issues closed.
 <!-- contributors:end -->
 
 Want your name here? The [good first issues](../../labels/good%20first%20issue)
@@ -134,4 +134,3 @@ question.
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md): how the worker, the pages and the
   storage fit together.
 - [CHANGELOG.md](CHANGELOG.md): what changed and when.
-
