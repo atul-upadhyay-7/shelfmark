@@ -32,3 +32,9 @@ test('respects the limit', () => {
   const many = Array.from({ length: 30 }, (_, i) => ({ url: 'https://x.dev/' + i, title: 't' + i, text: 'common word' }));
   assert.strictEqual(searchDocs(many, 'common', 5).length, 5);
 });
+
+test('counts a repeated search term only once', () => {
+  const single = searchDocs(docs, 'rust');
+  const repeated = searchDocs(docs, 'rust rust RUST');
+  assert.deepStrictEqual(repeated, single);
+});
