@@ -235,6 +235,7 @@
       if (opts.onTag) {
         const tagBtn = document.createElement('button');
         tagBtn.type = 'button';
+        tagBtn.id = 'tag-bookmark-' + item.id;
         tagBtn.className = 'ghost';
         tagBtn.textContent = 'Tag';
         tagBtn.addEventListener('click', function () {
@@ -247,8 +248,9 @@
           function finish(save, restoreFocus) {
             input.removeEventListener('blur', commit);
             wrap.replaceWith(tagBtn);
-            if (restoreFocus) tagBtn.focus();
             if (save && input.value.trim()) opts.onTag(item.id, input.value);
+            // Saving rebuilds the list, so focus the current button for this bookmark.
+            if (restoreFocus) $(tagBtn.id)?.focus();
           }
           function commit() { finish(true, false); }
           input.addEventListener('keydown', function (e) {
