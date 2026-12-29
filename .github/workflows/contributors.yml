@@ -4,6 +4,10 @@
 # the numbers actually changed, so a quiet day leaves no commit behind. A commit
 # made with the job's own token does not start another workflow run, so it cannot
 # loop against the other workflows.
+#
+# If the push is refused, the step reports the reason as an annotation and ends
+# green instead of leaving a red run every day: the table in the repository is
+# still correct, it is only a day behind until someone looks.
 
 name: Leaderboard
 
@@ -39,8 +43,16 @@ jobs:
             echo "The leaderboard is already up to date."
             exit 0
           fi
+          echo "The table changed; committing it."
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add README.md
           git commit -m "Rebuild the contributor leaderboard"
-          git push
+          if git push origin HEAD:main > /tmp/push.log 2>&1; then
+            echo "Pushed the regenerated table."
+            exit 0
+          fi
+          reason=$(tail -5 /tmp/push.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r//g')
+          echo "::error title=Could not push the leaderboard::${reason}"
+          echo "The table was rebuilt but not committed. Nothing else ran."
+          exit 0
