@@ -17,6 +17,43 @@ function headers() {
   return out;
 }
 
+async function graphql(query, variables) {
+  const res = await fetch('https://api.github.com/graphql', {
+    method: 'POST',
+    headers: Object.assign({ 'content-type': 'application/json' }, headers()),
+    body: JSON.stringify({ query: query, variables: variables || {} })
+  });
+  if (!res.ok) throw new Error('graphql answered ' + res.status);
+  const body = await res.json();
+  if (body && body.errors && body.errors.length) {
+    throw new Error('graphql: ' + body.errors.map(function (e) { return e.message; }).join('; '));
+  }
+  return body.data;
+}
+
+// The GraphQL API answers closed issues and their assignees exactly, which the
+// REST search rows do not do reliably inside a workflow run.
+async function closedIssuesFromGraphql() {
+  const out = [];
+  let cursor = null;
+  for (let page = 0; page < 10; page++) {
+    const data = await graphql(
+      'query($owner:String!,$name:String!,$cursor:String){repository(owner:$owner,name:$name){issues(states:CLOSED,first:100,after:$cursor){pageInfo{hasNextPage endCursor}nodes{number assignees(first:20){nodes{login type}}}}}}',
+      { owner: OWNER, name: REPO, cursor: cursor }
+    );
+    const conn = data && data.repository && data.repository.issues;
+    if (!conn) throw new Error('graphql returned no issues connection');
+    for (const node of conn.nodes || []) {
+      out.push({ number: node.number, assignees: ((node.assignees && node.assignees.nodes) || []).map(function (a) {
+        return { login: a.login, type: a.type === 'Bot' ? 'Bot' : 'User' };
+      }) });
+    }
+    if (!conn.pageInfo || !conn.pageInfo.hasNextPage) break;
+    cursor = conn.pageInfo.endCursor;
+  }
+  return out;
+}
+
 async function page(url) {
   const res = await fetch(url, { headers: headers() });
   if (!res.ok) throw new Error(url + ' answered ' + res.status);
@@ -73,8 +110,10 @@ async function main() {
   // Search returns the issue numbers but its rows are a summary: the assignees
   // can come back empty there, which reads as "no issues closed". Each closed
   // issue is read in full instead, so the count rests on the issue itself.
-  const issues = [];
-  for (const item of closedIssues) {
+  let issues = [];
+  if (process.env.GITHUB_TOKEN) {
+    issues = await closedIssuesFromGraphql();
+  } else for (const item of closedIssues) {
     const res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/issues/' + item.number, {
       headers: headers()
     });
