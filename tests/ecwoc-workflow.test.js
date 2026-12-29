@@ -32,13 +32,15 @@ function extractScript() {
 // pullRequests: what the commit lookup returns, keyed by commit sha.
 async function run({ payload, action = 'opened', files = {}, pullRequests = {}, lookup }) {
   const calls = [];
+  const assigns = [];
   const notices = [];
   const context = { payload: { action, ...payload }, repo: { owner: 'atul-upadhyay-7', repo: 'shelfmark' } };
   const github = {
     rest: {
       issues: {
         get: async () => ({ data: lookup || context.payload.issue || {} }),
-        addLabels: async (args) => { calls.push(args); return {}; }
+        addLabels: async (args) => { calls.push(args); return {}; },
+        addAssignees: async (args) => { assigns.push(args); return {}; }
       },
       pulls: {
         listFiles: async ({ pull_number }) => ({ data: (files[pull_number] || []).map((filename) => ({ filename })) })
@@ -52,7 +54,7 @@ async function run({ payload, action = 'opened', files = {}, pullRequests = {}, 
   new Function('context', 'github', 'core', extractScript())(context, github, core);
   // The script calls main() itself and reports through core.notice or setFailed.
   await new Promise((r) => setTimeout(r, 40));
-  return { calls, notices };
+  return { calls, assigns, notices };
 }
 
 function applied(result, index = 0) {
@@ -136,34 +138,34 @@ const cases = [
     expect: [['woc-2027']]
   },
   {
-    name: 'merge commit, nothing ticked, nothing to label',
+    name: 'merge commit, nothing ticked still gets the marker',
     payload: push('m2'),
     pullRequests: { m2: [merged(21, prBody({}))] },
-    expect: [[]]
+    expect: [['woc-2027']]
   },
   {
     name: 'merge commit, bug fix ticked',
     payload: push('m3'),
     pullRequests: { m3: [merged(22, prBody({ ticks: ['Bug fix'] }))] },
-    expect: [['bug']]
+    expect: [['bug', 'woc-2027']]
   },
   {
     name: 'merge commit, feature and accessibility ticked',
     payload: push('m4'),
     pullRequests: { m4: [merged(23, prBody({ ticks: ['New feature', 'Accessibility fix'] }))] },
-    expect: [['accessibility', 'enhancement']]
+    expect: [['accessibility', 'enhancement', 'woc-2027']]
   },
   {
     name: 'merge commit, refactor ticked',
     payload: push('m5'),
     pullRequests: { m5: [merged(24, prBody({ ticks: ['Refactor or cleanup, with no change in behaviour'] }))] },
-    expect: [['refactor']]
+    expect: [['refactor', 'woc-2027']]
   },
   {
     name: 'merge commit, body with no template at all',
     payload: push('m6'),
     pullRequests: { m6: [merged(25, 'Fixes the thing.')] },
-    expect: [[]]
+    expect: [['woc-2027']]
   },
   {
     name: 'merge commit, pull request already labelled',
@@ -190,49 +192,49 @@ const cases = [
     name: 'squash merge, bug fix and tests ticked',
     payload: push('s1'),
     pullRequests: { s1: [merged(30, prBody({ ticks: ['Bug fix', 'Tests only'] }))] },
-    expect: [['bug', 'tests']]
+    expect: [['bug', 'tests', 'woc-2027']]
   },
   {
     name: 'squash merge, docs-only paths',
     payload: push('s2'),
     pullRequests: { s2: [merged(31, prBody({}))] },
     files: { 31: ['README.md', 'docs/install.md'] },
-    expect: [['documentation']]
+    expect: [['documentation', 'woc-2027']]
   },
   {
     name: 'squash merge, tests-only paths',
     payload: push('s3'),
     pullRequests: { s3: [merged(32, prBody({}))] },
     files: { 32: ['tests/search.test.js'] },
-    expect: [['tests']]
+    expect: [['tests', 'woc-2027']]
   },
   {
     name: 'squash merge, workflow paths',
     payload: push('s4'),
     pullRequests: { s4: [merged(33, prBody({}))] },
     files: { 33: ['.github/workflows/checks.yml'] },
-    expect: [['github_actions']]
+    expect: [['github_actions', 'woc-2027']]
   },
   {
     name: 'squash merge, dependency paths',
     payload: push('s5'),
     pullRequests: { s5: [merged(34, prBody({}))] },
     files: { 34: ['package.json', 'package-lock.json'] },
-    expect: [['dependencies']]
+    expect: [['dependencies', 'woc-2027']]
   },
   {
     name: 'squash merge, mixed paths fall back to the ticks',
     payload: push('s6'),
     pullRequests: { s6: [merged(35, prBody({ ticks: ['Bug fix'] }))] },
     files: { 35: ['lib/index-fetch.js', 'docs/install.md'] },
-    expect: [['bug']]
+    expect: [['bug', 'woc-2027']]
   },
   {
     name: 'squash merge, mixed paths with nothing ticked',
     payload: push('s7'),
     pullRequests: { s7: [merged(36, prBody({}))] },
     files: { 36: ['lib/index-fetch.js', 'tests/index-fetch.test.js'] },
-    expect: [[]]
+    expect: [['woc-2027']]
   },
   {
     name: 'squash merge, docs-only and winter of code',
@@ -247,7 +249,36 @@ const cases = [
     name: 'rebase merge, found from the last commit of the series',
     payload: { ref: 'refs/heads/main', head_commit: { id: 'r2' }, commits: [{ id: 'r1' }, { id: 'r2' }] },
     pullRequests: { r1: [], r2: [merged(40, prBody({ ticks: ['Bug fix'] }))] },
-    expect: [['bug']]
+    expect: [['bug', 'woc-2027']]
+  },
+
+  // The title carries the type when the template was never used.
+  {
+    name: 'merge commit, title prefix and no ticked boxes',
+    payload: push('t1'),
+    pullRequests: { t1: [merged(60, 'Fixes the popup promise.', { title: 'fix: handle popup opening promise' })] },
+    expect: [['bug', 'woc-2027']]
+  },
+  {
+    name: 'merge commit, scoped title prefix',
+    payload: push('t2'),
+    pullRequests: { t2: [merged(61, 'Faster search.', { title: 'feat(search): cache the index' })] },
+    expect: [['enhancement', 'woc-2027']]
+  },
+  // The owner's own pull requests stay unlabelled, by rule.
+  {
+    name: 'merge commit, the owner\'s own pull request',
+    payload: push('o1'),
+    pullRequests: { o1: [merged(62, prBody({ woc: true, ticks: ['Bug fix'] }), { user: { type: 'User', login: 'atul-upadhyay-7' } })] },
+    expect: [[]],
+    assign: []
+  },
+  {
+    name: 'merge commit, a contributor pull request is labelled and assigned to its author',
+    payload: push('o2'),
+    pullRequests: { o2: [merged(63, 'Fixes the popup promise.', { title: 'fix: handle popup opening promise', user: { type: 'User', login: 'Tejoshkumar' } })] },
+    expect: [['bug', 'woc-2027']],
+    assign: [['Tejoshkumar']]
   },
 
   // Pushes that are not a pull request merge.
@@ -263,6 +294,9 @@ const cases = [
 for (const c of cases) {
   test('labelling: ' + c.name, async () => {
     const result = await run(c);
+    if (c.assign) {
+      assert.deepStrictEqual(result.assigns.map((a) => a.assignees.slice().sort()), c.assign);
+    }
     if (c.expect.length === 0) {
       assert.strictEqual(result.calls.length, 0);
       return;
