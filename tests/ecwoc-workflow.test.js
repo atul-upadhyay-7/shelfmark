@@ -30,9 +30,10 @@ function extractScript() {
 // payload: the event payload. action: the event action for issue events.
 // files: what a pull request changed, per pull request number.
 // pullRequests: what the commit lookup returns, keyed by commit sha.
-async function run({ payload, action = 'opened', files = {}, pullRequests = {}, lookup }) {
+async function run({ payload, action = 'opened', files = {}, pullRequests = {}, lookup, openIssues = [], timeline = {} }) {
   const calls = [];
   const assigns = [];
+  const closes = [];
   const notices = [];
   const context = { payload: { action, ...payload }, repo: { owner: 'atul-upadhyay-7', repo: 'shelfmark' } };
   const github = {
@@ -40,7 +41,10 @@ async function run({ payload, action = 'opened', files = {}, pullRequests = {}, 
       issues: {
         get: async () => ({ data: lookup || context.payload.issue || {} }),
         addLabels: async (args) => { calls.push(args); return {}; },
-        addAssignees: async (args) => { assigns.push(args); return {}; }
+        addAssignees: async (args) => { assigns.push(args); return {}; },
+        listForRepo: async () => ({ data: openIssues }),
+        listEventsForTimeline: async ({ issue_number }) => ({ data: timeline[issue_number] || [] }),
+        update: async (args) => { closes.push(args); return {}; }
       },
       pulls: {
         listFiles: async ({ pull_number }) => ({ data: (files[pull_number] || []).map((filename) => ({ filename })) })
@@ -53,8 +57,8 @@ async function run({ payload, action = 'opened', files = {}, pullRequests = {}, 
   const core = { notice: (m) => notices.push(m), setFailed: (m) => { throw new Error(m); } };
   new Function('context', 'github', 'core', extractScript())(context, github, core);
   // The script calls main() itself and reports through core.notice or setFailed.
-  await new Promise((r) => setTimeout(r, 40));
-  return { calls, assigns, notices };
+  await new Promise((r) => setTimeout(r, 60));
+  return { calls, assigns, closes, notices };
 }
 
 function applied(result, index = 0) {
@@ -317,4 +321,72 @@ test('labelling: labels at most three pull requests from one push', async () => 
   const prs = [51, 52, 53, 54].map((n) => merged(n, prBody({ ticks: ['Bug fix'] })));
   const result = await run({ payload: push('multi'), pullRequests: { multi: prs } });
   assert.strictEqual(result.calls.length, 3);
+});
+
+// Closing the issue a contributor was assigned, when their pull request names
+// none. One eligible issue closes; none or several are left alone.
+const assignedBefore = (login) => [{ event: 'assigned', assignee: { login }, created_at: '2026-12-01T00:00:00Z' }];
+const contributorPr = (number, extra = {}) => merged(number, prBody({ ticks: ['Bug fix'] }), {
+  created_at: '2026-12-10T00:00:00Z',
+  user: { login: 'Tejoshkumar', type: 'User' },
+  ...extra
+});
+
+test('closing: one issue assigned before the pull request is closed', async () => {
+  const result = await run({
+    payload: push('one'),
+    pullRequests: { one: [contributorPr(70)] },
+    files: { 70: ['manager.js'] },
+    openIssues: [{ number: 75, title: 'Popup', assignees: [{ login: 'Tejoshkumar' }] }],
+    timeline: { 75: assignedBefore('Tejoshkumar') }
+  });
+  assert.deepStrictEqual(result.closes.map((c) => c.issue_number), [75]);
+  assert.strictEqual(result.closes[0].state, 'closed');
+  assert.ok(result.notices.some((n) => /Closed #75/.test(n)));
+});
+
+test('closing: two assigned issues close nothing', async () => {
+  const result = await run({
+    payload: push('two'),
+    pullRequests: { two: [contributorPr(71)] },
+    files: { 71: ['manager.js'] },
+    openIssues: [{ number: 75 }, { number: 76 }],
+    timeline: { 75: assignedBefore('Tejoshkumar'), 76: assignedBefore('Tejoshkumar') }
+  });
+  assert.deepStrictEqual(result.closes, []);
+  assert.ok(result.notices.some((n) => /leaving them alone/.test(n)));
+});
+
+test('closing: no assigned issue closes nothing', async () => {
+  const result = await run({
+    payload: push('none'),
+    pullRequests: { none: [contributorPr(72)] },
+    files: { 72: ['manager.js'] },
+    openIssues: []
+  });
+  assert.deepStrictEqual(result.closes, []);
+  assert.ok(result.notices.some((n) => /leaving them alone/.test(n)));
+});
+
+test('closing: a pull request that names its issue is left to GitHub', async () => {
+  const body = prBody({ ticks: ['Bug fix'] }) + '\n\nCloses #75';
+  const result = await run({
+    payload: push('names'),
+    pullRequests: { names: [contributorPr(73, { body })] },
+    files: { 73: ['manager.js'] },
+    openIssues: [{ number: 75 }],
+    timeline: { 75: assignedBefore('Tejoshkumar') }
+  });
+  assert.deepStrictEqual(result.closes, []);
+});
+
+test('closing: an assignment made after the pull request opened does not count', async () => {
+  const result = await run({
+    payload: push('late'),
+    pullRequests: { late: [contributorPr(74)] },
+    files: { 74: ['manager.js'] },
+    openIssues: [{ number: 75 }],
+    timeline: { 75: [{ event: 'assigned', assignee: { login: 'Tejoshkumar' }, created_at: '2026-12-20T00:00:00Z' }] }
+  });
+  assert.deepStrictEqual(result.closes, []);
 });
