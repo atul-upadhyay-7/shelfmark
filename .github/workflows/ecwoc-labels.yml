@@ -1,13 +1,18 @@
 # Labels an issue or a pull request from what the person wrote and, for pull
 # requests, from the paths the change touches.
 #
-# Two triggers, one step:
+# Three triggers, one step:
 #   - issues: labels a new issue the moment it is created.
 #   - push to main: when a pull request is merged, its commit lands on main and
 #     this resolves that commit back to the pull request and labels it. This
 #     works for a merge commit, a squash and a rebase, and for a pull request
 #     opened from a fork, without checking anything out and without running any
 #     contributor code. It also needs no repository Actions setting.
+#   - workflow_dispatch: takes a pull request number and runs the same resolution
+#     for that one pull request, labels and assignee, so a pull request merged
+#     before this workflow existed, or one whose merge was missed, can be brought
+#     in line with one dispatch. The owner's own pull requests are skipped here
+#     exactly as they are on a merge.
 #
 # What gets applied:
 #   - A merged contributor pull request is assigned to its author.
@@ -33,6 +38,12 @@ on:
     types: [opened, edited, reopened]
   push:
     branches: [main]
+  workflow_dispatch:
+    inputs:
+      pull_request:
+        description: 'Pull request number to label and assign (backfill)'
+        required: true
+        type: string
 
 permissions: {}
 
@@ -350,7 +361,26 @@ jobs:
               if (!done.size) core.notice(`No merged pull request found for ${shas.length} pushed commit(s)`);
             }
 
+            // The backfill entry point: the same resolution as a merge, for one
+            // pull request named by its number.
+            async function labelOneByNumber(raw) {
+              const number = parseInt(String(raw || '').trim().replace(/^#/, ''), 10);
+              if (!Number.isInteger(number) || number <= 0) {
+                throw new Error(`Not a pull request number: ${raw}`);
+              }
+              const { owner, repo } = context.repo;
+              const res = await github.rest.pulls.get({ owner, repo, pull_number: number });
+              const pr = res && res.data;
+              if (!pr) throw new Error(`No pull request #${number}`);
+              core.notice(`Backfilling #${pr.number}, ${pr.merged_at ? 'merged' : 'open'}, opened by ${pr.user && pr.user.login}`);
+              await labelPullRequest(pr);
+            }
+
             async function main() {
+              if (context.eventName === 'workflow_dispatch') {
+                await labelOneByNumber(context.payload.inputs && context.payload.inputs.pull_request);
+                return;
+              }
               if (context.payload.issue) {
                 await labelIssue(context.payload.issue);
                 return;
