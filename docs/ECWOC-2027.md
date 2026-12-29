@@ -25,8 +25,8 @@ maintainer to size it.
 ## 3. Claim it
 
 Comment `/assign` on the issue. The workflow assigns it to you if it is free and
-you are not already holding another open issue. One open issue per person at a
-time, so finish or hand back before you take a second.
+you are not already holding two other open issues. Two open issues per person at
+a time, so finish or hand back before you take a third.
 
 ## 4. Explain your approach on Discord first
 
@@ -81,4 +81,5 @@ holds the line, make the change or close the pull request. Both are fine endings
 The merge adds the type label to your pull request automatically, and your name
 stays in the history as the author of the commit. Pick up the next `woc-2027`
 issue whenever you are ready.
+
 
