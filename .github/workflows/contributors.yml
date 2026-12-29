@@ -1,0 +1,46 @@
+# Keeps the leaderboard at the top of README.md in step with GitHub.
+#
+# It counts merged pull requests, issues closed and commits, and commits only when
+# the numbers actually changed, so a quiet day leaves no commit behind. A commit
+# made with the job's own token does not start another workflow run, so it cannot
+# loop against the other workflows.
+
+name: Leaderboard
+
+on:
+  schedule:
+    - cron: '23 2 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: leaderboard
+  cancel-in-progress: false
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 20
+      - name: Rebuild the table
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node scripts/contributors.js
+      - name: Commit only when it changed
+        run: |
+          if git diff --quiet -- README.md; then
+            echo "The leaderboard is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add README.md
+          git commit -m "Rebuild the contributor leaderboard"
+          git push

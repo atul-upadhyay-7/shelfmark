@@ -36,13 +36,38 @@ test('the first merged pull request is the oldest one', () => {
   assert.equal(C.day(rows.find((r) => r.login === 'Senthil455').first), '2026-12-14');
 });
 
-test('the list is sorted by commits, then by merged pull requests', () => {
+test('merged pull requests come first, then issues closed, then commits', () => {
+  const rows = C.collect([
+    { login: 'many-commits', type: 'User', contributions: 40 },
+    { login: 'one-merge', type: 'User', contributions: 1 },
+    { login: 'closes-issues', type: 'User', contributions: 2 }
+  ], [
+    { number: 1, merged_at: '2026-12-10T00:00:00Z', user: { login: 'one-merge', type: 'User' } }
+  ], [
+    { number: 2, assignees: [{ login: 'closes-issues', type: 'User' }] },
+    { number: 3, assignees: [{ login: 'closes-issues', type: 'User' }] }
+  ]);
+  assert.deepEqual(rows.map((r) => r.login), ['one-merge', 'closes-issues', 'many-commits']);
+});
+
+test('people with the same counts fall back to the alphabet', () => {
   const rows = C.collect([
     { login: 'b', type: 'User', contributions: 5 },
-    { login: 'a', type: 'User', contributions: 5 },
-    { login: 'c', type: 'User', contributions: 9 }
+    { login: 'a', type: 'User', contributions: 5 }
   ], []);
-  assert.deepEqual(rows.map((r) => r.login), ['c', 'a', 'b']);
+  assert.deepEqual(rows.map((r) => r.login), ['a', 'b']);
+});
+
+test('closed issues count per assignee and pull requests are not issues', () => {
+  const rows = C.collect([], [], [
+    { number: 1, assignees: [{ login: 'solver', type: 'User' }] },
+    { number: 2, assignees: [{ login: 'solver', type: 'User' }, { login: 'other', type: 'User' }] },
+    { number: 3, pull_request: { url: 'x' }, assignees: [{ login: 'solver', type: 'User' }] },
+    { number: 4, assignees: [{ login: 'dependabot[bot]', type: 'Bot' }] }
+  ]);
+  assert.equal(rows.find((r) => r.login === 'solver').issues, 2);
+  assert.equal(rows.find((r) => r.login === 'other').issues, 1);
+  assert.equal(rows.some((r) => r.login === 'dependabot[bot]'), false);
 });
 
 test('someone whose pull request was merged shows up even with no commits listed', () => {
@@ -56,15 +81,15 @@ test('the table has a row per person and a total line', () => {
   const rows = C.collect(people, pulls);
   const md = C.table(rows);
   const lines = md.split('\n');
-  assert.equal(lines[0], '| Contributor | Commits | Merged pull requests | First merged pull request |');
-  assert.equal(lines[2], '| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 192 | 2 | 2026-12-10 |');
-  assert.equal(lines[3], '| [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 2026-12-14 |');
-  assert.equal(lines[5], '2 contributors, 193 commits on main, 3 merged pull requests. Sorted by commits.');
+  assert.equal(lines[0], '| Contributor | Merged pull requests | Issues closed | Commits | First merged pull request |');
+  assert.equal(lines[2], '| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 2 | 0 | 192 | 2026-12-10 |');
+  assert.equal(lines[3], '| [@Senthil455](https://github.com/Senthil455) | 1 | 0 | 1 | 2026-12-14 |');
+  assert.equal(lines[5], '2 contributors, 3 merged pull requests, 0 issues closed, 193 commits on main. Sorted by merged pull requests, then issues closed.');
 });
 
 test('one contributor reads as one, not as 1 contributors', () => {
   const md = C.table(C.collect([{ login: 'solo', type: 'User', contributions: 1 }], []));
-  assert.match(md, /1 contributor, 1 commit on main, 0 merged pull requests\./);
+  assert.match(md, /1 contributor, 0 merged pull requests, 0 issues closed, 1 commit on main\./);
 });
 
 test('an empty list says so instead of printing an empty table', () => {
@@ -72,7 +97,7 @@ test('an empty list says so instead of printing an empty table', () => {
 });
 
 test('a login with a pipe in it cannot break the table', () => {
-  const md = C.table([{ login: 'a|b', commits: 1, merged: 0, first: null }]);
+  const md = C.table([{ login: 'a|b', commits: 1, merged: 0, issues: 0, first: null }]);
   assert.ok(md.includes('a\\|b'));
 });
 
@@ -87,3 +112,4 @@ test('a missing date prints a dash, not undefined', () => {
   assert.equal(C.day(null), '\u2014');
   assert.equal(C.day('not a date'), '\u2014');
 });
+

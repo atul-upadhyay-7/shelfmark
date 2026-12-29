@@ -63,7 +63,7 @@ jobs:
                 '',
                 '1. **Join the Discord server.** The invite comes with your issue assignment; if you have not been assigned an issue yet, comment `/assign` on one first.',
                 "2. **Do not take another contributor's issue.** If someone else opened it or is already assigned, it is theirs.",
-                '3. **Claim your issue with `/assign`.** One open issue per person at a time.',
+                '3. **Claim your issue with `/assign`.** Two open issues per person at a time.',
                 '4. **Explain your approach on the Discord channel first.** Post what you plan to change and why. A maintainer reviews the pull request after that.',
                 '',
                 'If this pull request is not tied to an issue, say which problem it solves in the description, and raise the approach on Discord before asking for review.',
@@ -74,3 +74,4 @@ jobs:
             }
 
             main().catch((err) => core.setFailed(err && err.message ? err.message : String(err)));
+
