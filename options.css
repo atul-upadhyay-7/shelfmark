@@ -1,5 +1,5 @@
 body { font-size: var(--text-base); }
-.settings-shell { display: grid; grid-template-columns: 210px minmax(0, 850px); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 36px 32px 64px; align-items: start; }
+.settings-shell { display: grid; grid-template-columns: 210px minmax(0, 1fr); gap: 40px; max-width: 1180px; margin: 0 auto; padding: 36px 32px 64px; align-items: start; }
 .settings-nav { position: sticky; top: 24px; }
 .settings-nav nav { display: grid; gap: 3px; margin-top: 20px; border-top: 1px solid var(--line); padding-top: 12px; }
 .settings-nav a { display: block; padding: 10px 12px; color: var(--ink-soft); border-radius: var(--radius-xs); }
@@ -47,7 +47,7 @@ th:nth-child(4), td:nth-child(4) { width: 34px; }
 .helper { font-size: var(--text-xs); margin: -4px 0 var(--s3); }
 .delRule {
   border: 1px solid transparent; background: none; color: var(--ink-faint);
-  width: 28px; height: 28px; padding: 0; border-radius: var(--radius-xs);
+  width: 28px; height: 28px; min-height: 0; padding: 0; border-radius: var(--radius-xs);
   font-size: 15px; line-height: 1;
 }
 .delRule:hover { color: #8a1f11; border-color: #d8a79a; background: #f8ece8; }

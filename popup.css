@@ -60,27 +60,29 @@ h1.wordmark { font-weight: 600; letter-spacing: -.03em; }
   font-size: var(--text-2xs); margin: 0 0 8px; color: var(--ink-soft);
   letter-spacing: .08em; text-transform: uppercase; font-family: var(--sans); font-weight: 600;
 }
- .minigrid {
+.minigrid {
   list-style: none; margin: 0; padding: 0;
   border-top: 1px solid var(--line);
 }
-.minigrid li {
-  border-bottom: 1px solid var(--line);
+.minigrid li { border-bottom: 1px solid var(--line); }
+.minigrid button {
+  width: 100%; text-align: left;
+  background: transparent; border: 0; border-radius: 0;
   padding: 10px 4px;
   cursor: pointer;
   display: grid; grid-template-columns: minmax(0, 1fr) auto;
   align-items: center; gap: 8px;
   transition: background .15s ease;
 }
-.minigrid li:hover { background: var(--paper-2); }
-.minigrid li:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.minigrid button:hover { background: var(--paper-2); }
+.minigrid button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
 .minigrid .t { font-size: var(--text-sm); line-height: 1.4; font-weight: 600; overflow-wrap: anywhere; }
 .minigrid .age { font-size: 11px; color: var(--ink-faint); white-space: nowrap; }
-.minigrid .none { display: block; color: var(--ink-soft); font-size: var(--text-sm); cursor: default; }
+.minigrid .none { padding: 10px 4px; display: block; color: var(--ink-soft); font-size: var(--text-sm); cursor: default; }
 @keyframes rise { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
 .linkbtn {
-  border: none; background: none; color: var(--accent-deep);
+  border: none;
   display: block; width: 100%; margin-top: 12px; padding: 11px 12px; background: var(--accent); color: #fff; font-size: var(--text-sm); font-weight: 650; border-radius: var(--radius-sm);
 }
 .linkbtn:hover { background: var(--accent-deep); color: #fff; }

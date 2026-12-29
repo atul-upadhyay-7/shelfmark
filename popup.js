@@ -166,7 +166,7 @@
     openUrl(url);
   }
 
-  /* ---- forgotten, as a two-column shelf ---- */
+  /* ---- forgotten bookmarks ---- */
   async function loadForgotten() {
     let items = [];
     if (hasApi) {
@@ -185,20 +185,17 @@
       forgottenList.appendChild(li);
       return;
     }
-    items.slice(0, 4).forEach(function (b, i) {
+    items.slice(0, 4).forEach(function (b) {
       const li = document.createElement('li');
-      li.style.setProperty('--i', String(i));
-      li.tabIndex = 0;
-      li.setAttribute('role', 'link');
-      li.setAttribute('aria-label', 'Open ' + (b.title || b.url));
+      const button = document.createElement('button');
+      button.type = 'button';
+      button.setAttribute('aria-label', 'Open ' + (b.title || b.url));
       const t = document.createElement('span'); t.className = 't'; t.textContent = b.title || b.url;
       const age = document.createElement('span'); age.className = 'age';
       age.textContent = S.remind.ageLabel(b.dateAdded);
-      li.appendChild(t); li.appendChild(age);
-      li.addEventListener('click', function () { openUrl(b.url); });
-      li.addEventListener('keydown', function (e) {
-        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openUrl(b.url); }
-      });
+      button.append(t, age);
+      button.addEventListener('click', function () { openUrl(b.url); });
+      li.appendChild(button);
       forgottenList.appendChild(li);
     });
   }

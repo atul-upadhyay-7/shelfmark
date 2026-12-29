@@ -31,8 +31,15 @@ for (const page of ['manager', 'popup', 'options']) {
 test('manager has matching labeled views on desktop and narrow screens', () => {
   const html = read('manager.html');
   const views = ['forgotten', 'search', 'topics', 'duplicates', 'transfer', 'insights'];
+  const menus = [...html.matchAll(/<nav\b[^>]*>[\s\S]*?<\/nav>/g)].map((match) => match[0]);
+  assert.equal(menus.length, 2);
+  assert.match(menus[0], /class="navlink"/);
+  assert.match(menus[1], /class="mobilebar"/);
   for (const view of views) {
-    assert.equal([...html.matchAll(new RegExp('data-view="' + view + '"', 'g'))].length, 2);
+    for (const menu of menus) {
+      const link = new RegExp('<a [^>]*href="#' + view + '"[^>]*data-view="' + view + '"', 'g');
+      assert.equal([...menu.matchAll(link)].length, 1, 'Expected one link to ' + view + ' in each menu');
+    }
     assert.match(html, new RegExp('id="view-' + view + '"[^>]*aria-labelledby="h-' + view + '"'));
     assert.match(html, new RegExp('id="h-' + view + '"'));
   }
@@ -40,8 +47,9 @@ test('manager has matching labeled views on desktop and narrow screens', () => {
 
 test('settings navigation points to existing section headings', () => {
   const html = read('options.html');
-  for (const match of html.matchAll(/href="#(h-[^"]+)"/g)) {
-    assert.ok(html.includes('id="' + match[1] + '"'), 'Missing heading: ' + match[1]);
+  for (const id of ['h-sort', 'h-save', 'h-remind', 'h-index', 'h-updates']) {
+    assert.match(html, new RegExp('<a [^>]*href="#' + id + '"'));
+    assert.match(html, new RegExp('<h[1-6] [^>]*id="' + id + '"'));
   }
 });
 
@@ -49,7 +57,7 @@ test('public pages share a local stylesheet and retain their links', () => {
   for (const name of ['index', 'privacy']) {
     const html = read('docs/' + name + '.html');
     assert.match(html, /href="\.\/site\.css"/);
-    assert.match(html, /https:\/\/github\.com\/atul-upadhyay-7\/shelfmark/);
+    assert.match(html, /<a [^>]*href="https:\/\/github\.com\/atul-upadhyay-7\/shelfmark/);
   }
   assert.ok(fs.existsSync(path.join(root, 'docs/site.css')));
   assert.match(read('docs/index.html'), /id="install"/);
