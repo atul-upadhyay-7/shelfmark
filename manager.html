@@ -17,15 +17,17 @@
         <a class="mobileonly" id="settingsTop" href="options.html">Settings</a>
       </div>
       <nav aria-label="Views">
+        <p class="navlabel">Library</p>
         <a href="#forgotten" data-view="forgotten" class="navlink">
           <span>Forgotten</span><span class="navcount" id="navForgotten"></span>
         </a>
         <a href="#search" data-view="search" class="navlink">
-          <span>Search inside pages</span><span class="navcount" id="navIndexed"></span>
+          <span>Search pages</span><span class="navcount" id="navIndexed"></span>
         </a>
         <a href="#topics" data-view="topics" class="navlink">
           <span>Topics</span><span class="navcount" id="navTopics"></span>
         </a>
+        <p class="navlabel">Manage</p>
         <a href="#duplicates" data-view="duplicates" class="navlink">
           <span>Duplicates</span><span class="navcount" id="navDuplicates"></span>
         </a>
@@ -38,7 +40,7 @@
       </nav>
       <div class="sidefoot">
         <div id="sideStats" class="muted"></div>
-        <a href="options.html" id="settingsLink">Settings</a>
+        <a href="options.html" id="settingsLink">Settings <span aria-hidden="true">↗</span></a>
         <p class="sidehint"><span class="kbd">/</span> to search &middot; <span class="kbd">&uarr;</span><span class="kbd">&darr;</span> to move</p>
       </div>
     </aside>
@@ -49,8 +51,8 @@
           <svg class="glyph" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
           </svg>
-          <span class="command-text">Search bookmarks, or run a command</span>
-          <span class="command-keys"><span class="kbd">&#8984;</span><span class="kbd">K</span></span>
+          <span class="command-text">Find a bookmark or command</span>
+          <span class="command-keys"><span class="kbd">Ctrl / ⌘</span><span class="kbd">K</span></span>
         </button>
         <button id="themeToggle" class="iconbtn" type="button" aria-label="Switch between light and dark" title="Light or dark">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
@@ -70,8 +72,8 @@
       <section id="view-forgotten" class="view" aria-labelledby="h-forgotten">
         <div class="viewhead">
           <div>
-            <h1 id="h-forgotten">Forgotten saves</h1>
-            <p class="muted">Pages you bookmarked and never opened again. Oldest first.</p>
+            <h1 id="h-forgotten">Rediscover your bookmarks</h1>
+            <p class="muted">Saved pages you haven’t returned to yet, oldest first.</p>
           </div>
           <span class="count" id="forgottenCount" aria-live="polite"></span>
         </div>

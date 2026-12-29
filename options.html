@@ -9,34 +9,28 @@
 </head>
 <body>
   <a class="skip" href="#main">Skip to settings</a>
+  <div class="settings-shell">
+    <aside class="settings-nav">
+      <a class="back" href="manager.html">← Bookmark manager</a>
+      <nav aria-label="Settings sections">
+        <a href="#h-sort">Auto-sort</a>
+        <a href="#h-save">When you save</a>
+        <a href="#h-remind">Reminders</a>
+        <a href="#h-index">Page index</a>
+        <a href="#h-updates">Updates</a>
+      </nav>
+    </aside>
   <main class="wrap" id="main">
     <header class="pagehead">
       <div class="brand row">
         <img src="icons/icon48.png" width="26" height="26" alt="">
         <div>
-          <h1 class="wordmark">Shelfmark</h1>
+          <h1 class="wordmark">Settings</h1>
           <span class="count" id="versionChip"></span>
         </div>
       </div>
       <p class="muted">Bookmarks and settings stay in this browser. No Shelfmark account is needed.</p>
     </header>
-
-    <section aria-labelledby="h-updates">
-      <div class="sechead">
-        <h2 id="h-updates">Updates</h2>
-        <p class="muted">Check GitHub for a newer build. Shelfmark only checks when you ask, and never sends your bookmarks or settings.</p>
-      </div>
-      <div class="row">
-        <button id="checkUpdate" type="button">Check for updates</button>
-        <a id="releaseLink" href="https://github.com/atul-upadhyay-7/shelfmark/releases" target="_blank" rel="noopener noreferrer">GitHub releases</a>
-        <a id="updateDownload" target="_blank" rel="noopener noreferrer" hidden>Download update</a>
-      </div>
-      <p id="updateStatus" role="status"></p>
-      <details>
-        <summary>How to update an unpacked install</summary>
-        <p id="updateSteps" class="muted">Download the new ZIP and replace the files inside your existing Shelfmark folder. Keep that folder in the same location and do not remove the extension. Open <code>chrome://extensions</code> (or the equivalent in Edge or Brave), then click Reload on the existing Shelfmark card. Reopen Settings to see the new version.</p>
-      </details>
-    </section>
 
     <section aria-labelledby="h-sort">
       <div class="sechead">
@@ -89,12 +83,30 @@
       </div>
     </section>
 
+    <section aria-labelledby="h-updates">
+      <div class="sechead">
+        <h2 id="h-updates">Updates</h2>
+        <p class="muted">Check GitHub for a newer build. Shelfmark only checks when you ask, and never sends your bookmarks or settings.</p>
+      </div>
+      <div class="row">
+        <button id="checkUpdate" type="button">Check for updates</button>
+        <a id="releaseLink" href="https://github.com/atul-upadhyay-7/shelfmark/releases" target="_blank" rel="noopener noreferrer">GitHub releases</a>
+        <a id="updateDownload" target="_blank" rel="noopener noreferrer" hidden>Download update</a>
+      </div>
+      <p id="updateStatus" role="status"></p>
+      <details>
+        <summary>How to update an unpacked install</summary>
+        <p id="updateSteps" class="muted">Download the new ZIP and replace the files inside your existing Shelfmark folder. Keep that folder in the same location and do not remove the extension. Open <code>chrome://extensions</code> (or the equivalent in Edge or Brave), then click Reload on the existing Shelfmark card. Reopen Settings to see the new version.</p>
+      </details>
+    </section>
+
     <div class="savebar">
       <button id="save" class="primary" type="button">Save settings</button>
       <span id="saveMsg" class="savemsg" role="status" aria-live="polite"></span>
-      <span class="savetip muted">or press <span class="kbd">&#8984;</span><span class="kbd">S</span></span>
+      <span class="savetip muted">or press <span class="kbd">Ctrl / ⌘</span><span class="kbd">S</span></span>
     </div>
   </main>
+  </div>
 
   <script src="lib/theme.js"></script>
   <script src="lib/compat.js"></script>

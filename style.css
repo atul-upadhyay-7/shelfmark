@@ -1,17 +1,18 @@
-/* Shelfmark shared styles: warm paper, ink, burnt orange. Hand-made, not AI-made. */
+/* Shelfmark: paper, forest ink and small archival labels. No remote assets. */
 :root {
-  --paper: #f7f2e9;
-  --paper-2: #efe7d9;
-  --paper-3: #e7dccb;
-  --card: #fdfaf3;
-  --ink: #231d15;
-  --ink-soft: #6b5f4e;
-  --ink-faint: #6f6349;
-  --accent: #b3490f;
-  --accent-deep: #8f380a;
-  --line: #ddd1bc;
-  --line-strong: #c9b899;
-  --chip: #ece1cc;
+  --paper: #f7f7f2;
+  --paper-2: #eeefe8;
+  --paper-3: #e3e6dc;
+  --card: #ffffff;
+  --ink: #202922;
+  --ink-soft: #515f54;
+  --ink-faint: #59675d;
+  --accent: #35634f;
+  --accent-deep: #244d3a;
+  --danger: #8a1f11;
+  --line: #dce0d6;
+  --line-strong: #aebbad;
+  --chip: #e8eee5;
   --mark: #f3df9a;
 
   /* shelf tints, used for the monogram tiles and topic headers */
@@ -21,11 +22,11 @@
   --tint-slate: #d9dad2;
   --tint-rose: #ecd3c8;
 
-  --shadow-1: 0 1px 0 rgba(35, 29, 21, .04), 0 1px 2px rgba(35, 29, 21, .06);
-  --shadow-2: 0 14px 28px -18px rgba(35, 29, 21, .5), 0 2px 6px rgba(35, 29, 21, .07);
-  --radius: 12px;
-  --radius-sm: 8px;
-  --radius-xs: 6px;
+  --shadow-1: 0 1px 2px rgba(32, 41, 34, .06);
+  --shadow-2: 0 12px 36px rgba(32, 41, 34, .15);
+  --radius: 8px;
+  --radius-sm: 6px;
+  --radius-xs: 4px;
 
   /* type scale: 11 / 12 / 13 / 14 / 16 / 20 / 26 / 32 */
   --text-2xs: 11px;
@@ -83,6 +84,7 @@ a:hover { text-decoration: underline; text-underline-offset: 2px; }
 button {
   font: inherit;
   font-size: var(--text-sm);
+  min-height: 32px;
   border: 1px solid var(--line);
   background: var(--card);
   color: var(--ink);
@@ -93,17 +95,17 @@ button {
   transition: border-color .15s ease, background .15s ease, color .15s ease, transform .12s var(--ease), box-shadow .15s ease;
 }
 button:hover { border-color: var(--accent); color: var(--accent-deep); }
-button:active { transform: translateY(1px); }
-button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+button:active { background-color: var(--paper-2); }
+button:disabled { opacity: .5; cursor: not-allowed; }
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff8ef;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .18);
+  color: #ffffff;
+  box-shadow: none;
 }
-button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #fff8ef; }
-button.danger { color: #8a1f11; border-color: #d8a79a; }
-button.danger:hover { background: #f8ece8; border-color: #8a1f11; color: #8a1f11; }
+button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #ffffff; }
+button.danger { color: var(--danger); border-color: #d8a79a; }
+button.danger:hover { background: #f8ece8; border-color: var(--danger); color: var(--danger); }
 button.ghost { background: transparent; border-color: transparent; color: var(--ink-soft); }
 button.ghost:hover { color: var(--accent-deep); border-color: var(--line); background: transparent; }
 
@@ -122,7 +124,7 @@ textarea { height: auto; }
 input:hover, textarea:hover, select:hover { border-color: var(--line-strong); }
 input::placeholder, textarea::placeholder { color: var(--ink-faint); }
 
-/* one focus treatment everywhere: a warm ring that survives on paper and on cards */
+/* One focus treatment across the extension. */
 input:focus, textarea:focus, select:focus, button:focus-visible, a:focus-visible, [tabindex]:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
@@ -133,7 +135,7 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .chip {
   display: inline-block;
   background: var(--chip);
-  border-radius: 999px;
+  border-radius: 4px;
   padding: 2px 9px;
   font-size: var(--text-2xs);
   color: var(--ink-soft);
@@ -178,13 +180,13 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 /* monogram tile: no network, no icon fonts, deterministic tint per host */
 .tile {
   width: 38px; height: 38px;
-  border-radius: 10px;
+  border-radius: 5px;
   display: grid; place-items: center;
   font-family: var(--serif);
   font-size: 18px; font-weight: 600;
   color: #4a3a26;
   background: var(--tint-sand);
-  border: 1px solid rgba(35, 29, 21, .08);
+  border: 1px solid rgba(32, 41, 34, .12);
   flex-shrink: 0;
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, .5);
 }
@@ -194,28 +196,29 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 .tile.t3 { background: var(--tint-slate); }
 .tile.t4 { background: var(--tint-rose); }
 
-/* thin warm scrollbars where the browser lets us */
+/* Thin scrollbars where the browser lets us */
 * { scrollbar-color: var(--line-strong) transparent; scrollbar-width: thin; }
 
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
 }
 
-/* ---------- dark theme: warm ink, not a black void ---------- */
+/* Dark theme uses the same semantic colors. */
 :root[data-theme="dark"] {
-  --paper: #17130e;
-  --paper-2: #1f1a14;
-  --paper-3: #2a231a;
-  --card: #211b15;
-  --ink: #f3ead9;
-  --ink-soft: #d8cbb6;
-  --ink-faint: #b6a68d;
-  --accent: #e4732f;
-  --accent-deep: #f08b4c;
-  --line: #3a3025;
-  --line-strong: #4b3e2e;
-  --chip: #2d251b;
-  --mark: #6b4a17;
+  --paper: #19201c;
+  --paper-2: #202a24;
+  --paper-3: #2b3930;
+  --card: #242e27;
+  --ink: #ecf0e8;
+  --ink-soft: #c1ccc1;
+  --ink-faint: #a6b5a9;
+  --accent: #a4d4b4;
+  --accent-deep: #bce4c6;
+  --danger: #ffab97;
+  --line: #39483e;
+  --line-strong: #52675a;
+  --chip: #33443a;
+  --mark: #886d2c;
   --shadow-1: 0 1px 0 rgba(0, 0, 0, .3), 0 1px 2px rgba(0, 0, 0, .35);
   --shadow-2: 0 18px 34px -20px rgba(0, 0, 0, .8), 0 2px 8px rgba(0, 0, 0, .4);
   color-scheme: dark;
@@ -233,7 +236,9 @@ mark { background: var(--mark); color: inherit; padding: 0 1px; border-radius: 2
 }
 
 /* in the dark theme the accent is light, so the primary button carries dark ink */
-:root[data-theme="dark"] button.primary { background: var(--accent); border-color: var(--accent); color: #1a1309; }
-:root[data-theme="dark"] button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #1a1309; }
+:root[data-theme="dark"] button.primary { background: var(--accent); border-color: var(--accent); color: #17261b; }
+:root[data-theme="dark"] button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); color: #17261b; }
 :root[data-theme="dark"] button.danger { color: #ff9b83; border-color: #7a3b2c; }
 :root[data-theme="dark"] button.danger:hover { background: #3a201a; border-color: #b5543c; color: #ffc0ae; }
+
+input[type="search"]::-webkit-search-cancel-button { display: none; }

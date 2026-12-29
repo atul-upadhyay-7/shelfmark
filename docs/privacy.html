@@ -4,20 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Shelfmark: privacy</title>
-<style>
-  :root { color-scheme: light dark; --ink: #1b1b1b; --muted: #5b5b5b; --line: #d8d8d8; --bg: #fdfdfc; --accent: #b4541f; }
-  @media (prefers-color-scheme: dark) { :root { --ink: #ececec; --muted: #a6a6a6; --line: #333; --bg: #141312; --accent: #e2905c; } }
-  body { margin: 0; background: var(--bg); color: var(--ink); font: 16px/1.6 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-  main { max-width: 42rem; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
-  h1 { font-size: 1.7rem; margin: 0 0 1rem; }
-  h2 { font-size: 1.05rem; margin: 2rem 0 .4rem; }
-  code { font-size: .9em; background: rgba(127,127,127,.15); padding: .1em .35em; border-radius: 3px; }
-  a { color: var(--accent); }
-  footer { margin-top: 3rem; font-size: .9rem; color: var(--muted); }
-</style>
+<link rel="stylesheet" href="./site.css">
 </head>
 <body>
-<main>
+<header class="site-header">
+  <a class="brand" href="./"><img src="./favicon.svg" alt="" width="32" height="32">Shelfmark</a>
+  <nav aria-label="Main navigation"><a href="./#install">Install</a><a href="./privacy.html" aria-current="page">Privacy</a><a href="https://github.com/atul-upadhyay-7/shelfmark">GitHub ↗</a></nav>
+</header>
+<main class="privacy-page">
   <h1>Privacy</h1>
   <p>This page describes what the Shelfmark browser extension stores and what it sends. It describes the extension as it works in the current release.</p>
 
