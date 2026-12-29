@@ -17,16 +17,15 @@ small commits. It is rebuilt from GitHub by `npm run contributors`, which a
 scheduled workflow runs every day, so nobody has to keep it current by hand.
 
 <!-- contributors:start -->
-<p><a href="https://github.com/atul-upadhyay-7" title="atul-upadhyay-7"><img src="https://avatars.githubusercontent.com/u/157039069?v=4&s=64" width="40" height="40" alt="atul-upadhyay-7"></a> <a href="https://github.com/Vuap12" title="Vuap12"><img src="https://avatars.githubusercontent.com/u/180910092?v=4&s=64" width="40" height="40" alt="Vuap12"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a> <a href="https://github.com/Tejoshkumar" title="Tejoshkumar"><img src="https://avatars.githubusercontent.com/u/220753803?v=4&s=64" width="40" height="40" alt="Tejoshkumar"></a></p>
+<p><a href="https://github.com/Vuap12" title="Vuap12"><img src="https://avatars.githubusercontent.com/u/180910092?v=4&s=64" width="40" height="40" alt="Vuap12"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a> <a href="https://github.com/Tejoshkumar" title="Tejoshkumar"><img src="https://avatars.githubusercontent.com/u/220753803?v=4&s=64" width="40" height="40" alt="Tejoshkumar"></a></p>
 
-| Contributor | Merged pull requests | Issues closed | Commits | First merged pull request |
-| --- | --- | --- | --- | --- |
-| [@atul-upadhyay-7](https://github.com/atul-upadhyay-7) | 21 | 0 | 315 | 2026-12-10 |
-| [@Vuap12](https://github.com/Vuap12) | 1 | 1 | 3 | 2026-12-29 |
-| [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 1 | 2026-12-14 |
-| [@Tejoshkumar](https://github.com/Tejoshkumar) | 1 | 1 | 1 | 2026-12-29 |
+| Contributor | Merged pull requests | Commits | First merged pull request |
+| --- | --- | --- | --- |
+| [@Vuap12](https://github.com/Vuap12) | 1 | 3 | 2026-12-29 |
+| [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 2026-12-14 |
+| [@Tejoshkumar](https://github.com/Tejoshkumar) | 1 | 1 | 2026-12-29 |
 
-4 contributors, 24 merged pull requests, 3 issues closed, 320 commits on main. Sorted by merged pull requests, then issues closed.
+3 contributors, 3 merged pull requests and 5 commits between them. Sorted by merged pull requests, then commits.
 <!-- contributors:end -->
 
 Want your name here? The [good first issues](../../labels/good%20first%20issue)
