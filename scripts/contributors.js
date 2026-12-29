@@ -11,10 +11,14 @@ const START = '<!-- contributors:start -->';
 const END = '<!-- contributors:end -->';
 const README = path.join(__dirname, '..', 'README.md');
 
+function headers() {
+  const out = { accept: 'application/vnd.github+json', 'user-agent': 'shelfmark-contributors' };
+  if (process.env.GITHUB_TOKEN) out.authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
+  return out;
+}
+
 async function page(url) {
-  const headers = { accept: 'application/vnd.github+json', 'user-agent': 'shelfmark-contributors' };
-  if (process.env.GITHUB_TOKEN) headers.authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
-  const res = await fetch(url, { headers });
+  const res = await fetch(url, { headers: headers() });
   if (!res.ok) throw new Error(url + ' answered ' + res.status);
   const link = res.headers.get('link') || '';
   let next = null;
@@ -66,9 +70,21 @@ async function main() {
       user: item.user
     };
   });
-  const issues = closedIssues;
+  // Search returns the issue numbers but its rows are a summary: the assignees
+  // can come back empty there, which reads as "no issues closed". Each closed
+  // issue is read in full instead, so the count rests on the issue itself.
+  const issues = [];
+  for (const item of closedIssues) {
+    const res = await fetch('https://api.github.com/repos/' + OWNER + '/' + REPO + '/issues/' + item.number, {
+      headers: headers()
+    });
+    if (!res.ok) throw new Error('issue ' + item.number + ' answered ' + res.status);
+    const full = await res.json();
+    issues.push({ number: full.number, assignees: full.assignees || [], pull_request: full.pull_request });
+  }
+  const assigned = issues.filter(function (i) { return (i.assignees || []).length; }).length;
   console.log('Fetched ' + contributors.length + ' contributors, ' + pulls.length +
-    ' merged pull requests, ' + issues.length + ' closed issues.');
+    ' merged pull requests, ' + issues.length + ' closed issues, ' + assigned + ' of them assigned.');
   const rows = C.collect(contributors, pulls, issues, OWNER);
   const block = [START, C.faces(rows), '', C.table(rows), END].join('\n');
 
