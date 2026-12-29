@@ -47,7 +47,8 @@ async function all(url) {
 async function main() {
   const contributors = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/contributors?per_page=100');
   const pulls = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/pulls?state=closed&per_page=100');
-  const rows = C.collect(contributors, pulls);
+  const issues = await all('https://api.github.com/repos/' + OWNER + '/' + REPO + '/issues?state=closed&per_page=100');
+  const rows = C.collect(contributors, pulls, issues);
   const block = [START, C.faces(rows), '', C.table(rows), END].join('\n');
 
   const readme = fs.readFileSync(README, 'utf8');
@@ -59,3 +60,4 @@ async function main() {
 }
 
 main().catch(function (e) { console.error(e.message); process.exit(1); });
+
