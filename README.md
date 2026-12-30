@@ -21,7 +21,7 @@ scheduled workflow runs every day, so nobody has to keep it current by hand.
 
 | Contributor | Merged pull requests | Commits | First merged pull request |
 | --- | --- | --- | --- |
-| [@Vuap12](https://github.com/Vuap12) | 9 | 9 | 2026-01-01 |
+| [@Vuap12](https://github.com/Vuap12) | 1 | 3 | 2026-12-29 |
 | [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 2026-12-14 |
 | [@Tejoshkumar](https://github.com/Tejoshkumar) | 1 | 1 | 2026-12-29 |
 
