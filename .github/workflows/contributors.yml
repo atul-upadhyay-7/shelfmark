@@ -8,6 +8,12 @@
 # passing, so this opens one instead of pushing to main: the branch is fixed
 # (leaderboard/auto) and updated in place, and a second pull request is never
 # opened while one is still waiting.
+#
+# A branch pushed with the job token does not start any other workflow, so the
+# checks that the pull request needs would never run and it could never be
+# merged. The second job below runs the same suite as .github/workflows/checks.yml
+# on the pushed branch and reports it as the same two check names, "test (20)"
+# and "test (22)", which is what the branch protection rule asks for.
 
 name: Leaderboard
 
@@ -29,6 +35,8 @@ jobs:
     permissions:
       contents: write
       pull-requests: write
+    outputs:
+      sha: ${{ steps.publish.outputs.sha }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
@@ -39,6 +47,7 @@ jobs:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: node scripts/contributors.js
       - name: Open a pull request when the table changed
+        id: publish
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -52,6 +61,7 @@ jobs:
           git checkout -b leaderboard/auto
           git add README.md
           git commit -m "Rebuild the contributor leaderboard"
+          echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           if ! git push --force origin leaderboard/auto > /tmp/push.log 2>&1; then
             echo "::error title=Could not push the leaderboard branch::$(tail -3 /tmp/push.log | tr '\n' ' ' | sed 's/%/%25/g; s/\r//g')"
             exit 0
@@ -72,3 +82,65 @@ jobs:
           # "Compare and pull request" button for leaderboard/auto.
           echo "::error title=Open the leaderboard pull request by hand::The branch leaderboard/auto is pushed but this workflow is not allowed to open pull requests. Allow it under Settings, Actions, General, or open the pull request from the branch banner."
           exit 0
+
+  verify:
+    needs: rebuild
+    if: needs.rebuild.outputs.sha != ''
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        node-version: [20, 22]
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: leaderboard/auto
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ matrix.node-version }}
+      - name: Unit tests
+        id: tests
+        continue-on-error: true
+        run: node --test tests/*.test.js
+      - name: Manifests
+        id: manifests
+        continue-on-error: true
+        run: node scripts/check-manifests.js
+      - name: Report the result on the pushed commit
+        if: always()
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
+        env:
+          SHA: ${{ needs.rebuild.outputs.sha }}
+          NODE_VERSION: ${{ matrix.node-version }}
+          TESTS: ${{ steps.tests.outcome }}
+          MANIFESTS: ${{ steps.manifests.outcome }}
+        with:
+          script: |
+            const passed = process.env.TESTS === 'success' && process.env.MANIFESTS === 'success';
+            const conclusion = passed ? 'success' : 'failure';
+            await github.rest.checks.create({
+              owner: context.repo.owner,
+              repo: context.repo.repo,
+              name: `test (${process.env.NODE_VERSION})`,
+              head_sha: process.env.SHA,
+              status: 'completed',
+              conclusion: conclusion,
+              output: {
+                title: `Unit tests and manifests on Node ${process.env.NODE_VERSION}`,
+                summary: `node --test tests/*.test.js: ${process.env.TESTS}. Manifest check: ${process.env.MANIFESTS}.`
+              }
+            });
+            core.notice(`Reported test (${process.env.NODE_VERSION}) as ${conclusion} on ${process.env.SHA}`);
+      - name: Fail the run when the suite failed
+        if: always()
+        env:
+          TESTS: ${{ steps.tests.outcome }}
+          MANIFESTS: ${{ steps.manifests.outcome }}
+        run: |
+          if [ "$TESTS" != "success" ] || [ "$MANIFESTS" != "success" ]; then
+            echo "The suite did not pass on the leaderboard branch: tests=$TESTS manifests=$MANIFESTS"
+            exit 1
+          fi
