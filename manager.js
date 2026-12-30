@@ -2,6 +2,8 @@
   const S = window.Shelfmark;
   const hasApi = S.hasApi;
   const $ = function (id) { return document.getElementById(id); };
+  const t = S.i18n.t;
+  S.i18n.apply(document);
 
   function esc(s) {
     return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) {
@@ -42,7 +44,15 @@
     else { window.open(url, '_blank'); }
   }
 
-  function plural(n, one, many) { return n + ' ' + (n === 1 ? one : many); }
+  function plural(n, one, many) { return n + ' ' + t(n === 1 ? one : many); }
+
+  function confirmLine(items) {
+    const titles = items.map(function (b) { return b.title || b.url; }).filter(Boolean);
+    if (!titles.length) return t('cannotUndo');
+    const named = titles.slice(0, 2).map(function (x) { return '"' + x + '"'; }).join(', ');
+    const rest = titles.length - 2;
+    return t('confirmRemoveLine', [named, rest > 0 ? t('andMoreTail', [rest]) : '']);
+  }
 
   /* ---- stats ---- */
   const stats = { saved: 0, indexed: 0, forgotten: 0, topics: 0, duplicates: 0 };
@@ -51,7 +61,7 @@
     $('statIndexed').textContent = stats.indexed;
     $('statForgotten').textContent = stats.forgotten;
     $('statTopics').textContent = stats.topics;
-    if ($('statTopicsLabel')) $('statTopicsLabel').textContent = stats.topics === 1 ? 'topic' : 'topics';
+    if ($('statTopicsLabel')) $('statTopicsLabel').textContent = t(stats.topics === 1 ? 'topic' : 'topics');
     $('navForgotten').textContent = stats.forgotten || '';
     $('navIndexed').textContent = stats.indexed || '';
     $('navTopics').textContent = stats.topics || '';
@@ -160,7 +170,7 @@
       pick.type = 'checkbox';
       pick.className = 'pick';
       pick.checked = !!opts.selected;
-      pick.setAttribute('aria-label', 'Select ' + (item.title || item.url || 'this bookmark'));
+      pick.setAttribute('aria-label', t('selectItem', [item.title || item.url || t('thisBookmark')]));
       pick.addEventListener('change', function () { opts.onSelect(item.id, pick.checked); });
       top.appendChild(pick);
     }
@@ -191,8 +201,8 @@
         chip.type = 'button';
         chip.className = 'tagchip small';
         chip.textContent = tag;
-        chip.title = 'Remove the tag ' + tag;
-        chip.setAttribute('aria-label', 'Remove the tag ' + tag + ' from ' + (item.title || item.url || 'this bookmark'));
+        chip.title = t('removeTag', [tag]);
+        chip.setAttribute('aria-label', t('removeTagFrom', [tag, item.title || item.url || t('thisBookmark')]));
         chip.addEventListener('click', function () { if (opts.onUntag) opts.onUntag(item.id, tag); });
         row.appendChild(chip);
       });
@@ -220,15 +230,15 @@
       acts.className = 'actions';
       const open = document.createElement('button');
       open.type = 'button';
-      open.textContent = 'Open';
+      open.textContent = t('open');
       open.addEventListener('click', function () { if (opts.onOpen) opts.onOpen(); openUrl(item.url); });
       acts.appendChild(open);
 
       if (opts.onDone) {
         const done = document.createElement('button');
         done.type = 'button';
-        done.textContent = 'Done';
-        done.setAttribute('aria-label', 'Mark as opened: ' + (item.title || item.url));
+        done.textContent = t('done');
+        done.setAttribute('aria-label', t('markOpened', [item.title || item.url]));
         done.addEventListener('click', opts.onDone);
         acts.appendChild(done);
       }
@@ -237,14 +247,14 @@
         tagBtn.type = 'button';
         tagBtn.id = 'tag-bookmark-' + item.id;
         tagBtn.className = 'ghost';
-        tagBtn.textContent = 'Tag';
+        tagBtn.textContent = t('tag');
         tagBtn.addEventListener('click', function () {
           const wrap = document.createElement('span');
           wrap.className = 'taginput';
           const input = document.createElement('input');
           input.type = 'text';
-          input.placeholder = 'tag name';
-          input.setAttribute('aria-label', 'Tag ' + (item.title || item.url || 'this bookmark'));
+          input.placeholder = t('tagName');
+          input.setAttribute('aria-label', t('tagItem', [item.title || item.url || t('thisBookmark')]));
           function finish(save, restoreFocus) {
             input.removeEventListener('blur', commit);
             wrap.replaceWith(tagBtn);
@@ -270,22 +280,22 @@
         const noteBtn = document.createElement('button');
         noteBtn.type = 'button';
         noteBtn.className = 'ghost';
-        noteBtn.textContent = 'Note';
+        noteBtn.textContent = t('note');
         noteBtn.addEventListener('click', function () {
           const box = document.createElement('div');
           box.className = 'noteedit';
           const area = document.createElement('textarea');
           area.rows = 2;
           area.value = opts.rawNote || '';
-          area.placeholder = 'Why did you save this?';
-          area.setAttribute('aria-label', 'Note on ' + (item.title || item.url || 'this bookmark'));
+          area.placeholder = t('whySave');
+          area.setAttribute('aria-label', t('noteOn', [item.title || item.url || t('thisBookmark')]));
           const save = document.createElement('button');
           save.type = 'button';
-          save.textContent = 'Save note';
+          save.textContent = t('saveNote');
           const cancel = document.createElement('button');
           cancel.type = 'button';
           cancel.className = 'ghost';
-          cancel.textContent = 'Cancel';
+          cancel.textContent = t('cancel');
           save.addEventListener('click', function () { opts.onNote(item.id, area.value); });
           cancel.addEventListener('click', function () { box.remove(); });
           box.appendChild(area);
@@ -300,8 +310,8 @@
         const del = document.createElement('button');
         del.type = 'button';
         del.className = 'ghost danger';
-        del.textContent = 'Remove';
-        del.setAttribute('aria-label', 'Remove bookmark: ' + (item.title || item.url));
+        del.textContent = t('remove');
+        del.setAttribute('aria-label', t('removeBookmark', [item.title || item.url]));
         del.addEventListener('click', opts.onRemove);
         acts.appendChild(del);
       }
@@ -337,7 +347,7 @@
     const shown = visibleForgotten().length;
     const total = forgottenItems.length;
     const filtered = shown !== total;
-    $('forgottenCount').textContent = total ? (filtered ? shown + ' of ' + total : plural(total, 'page', 'pages')) : '';
+    $('forgottenCount').textContent = total ? (filtered ? t('shownOfTotal', [shown, total]) : plural(total, 'page', 'pages')) : '';
     stats.forgotten = total;
     $('statForgotten').textContent = total;
     $('navForgotten').textContent = total || '';
@@ -352,11 +362,11 @@
     paintBulk();
     updateForgottenCount();
     if (!forgottenItems.length) {
-      list.appendChild(emptyEl('Nothing forgotten.', 'Every page you saved has been opened at least once. Save something new and it will show up here once it has been sitting a while.'));
+      list.appendChild(emptyEl(t('nothingForgotten'), t('nothingForgottenSub')));
       return;
     }
     if (!shown.length) {
-      list.appendChild(emptyEl('Nothing matches that filter.', 'Try All, or clear the text filter.'));
+      list.appendChild(emptyEl(t('nothingMatchesFilter'), t('tryAllClear')));
       return;
     }
     shown.forEach(function (b, i) {
@@ -384,7 +394,7 @@
   async function loadForgotten() {
     const list = $('forgottenList');
     list.innerHTML = '';
-    list.appendChild(emptyEl('Reading your shelf…', ''));
+    list.appendChild(emptyEl(t('readingShelf'), ''));
     let items = [];
     if (hasApi) {
       try {
@@ -425,8 +435,8 @@
     S.settle(saveNotes(), 'saving notes');
     paintForgotten();
     const now = S.notes.has(noteMap, id);
-    if (!now && had) note('Note removed.');
-    else if (now) note('Note saved.');
+    if (!now && had) note(t('noteRemoved'));
+    else if (now) note(t('noteSaved'));
   }
 
   /* ---- tags ---- */
@@ -453,7 +463,7 @@
     S.settle(saveTags(), 'saving tags');
     paintTagFilter();
     paintForgotten();
-    note('Tagged with ' + clean + '.');
+    note(t('taggedWith', [clean]));
   }
 
   function dropTag(id, tag) {
@@ -506,7 +516,7 @@
     if (!bar) return;
     bar.hidden = picked.size === 0;
     $('bulkConfirm').hidden = true;
-    $('bulkCount').textContent = S.selection.label(picked.size);
+    $('bulkCount').textContent = picked.size ? t('selectedCount', [plural(picked.size, 'bookmark', 'bookmarks')]) : '';
     const shownIds = visibleForgotten().map(function (b) { return b.id; });
     if ($('selectAll')) {
       $('selectAll').checked = S.selection.isAll(shownIds, picked);
@@ -546,7 +556,7 @@
     if (!folders.length) {
       const opt = document.createElement('option');
       opt.value = '';
-      opt.textContent = 'No folders yet';
+      opt.textContent = t('noFoldersYet');
       sel.appendChild(opt);
       sel.disabled = true;
       return;
@@ -583,7 +593,7 @@
   $('bulkRemove').addEventListener('click', function () {
     const items = pickedItems();
     if (!items.length) return;
-    $('bulkConfirmText').textContent = S.selection.confirmLine(items.map(function (b) { return b.title || b.url; }));
+    $('bulkConfirmText').textContent = confirmLine(items);
     $('bulkConfirm').hidden = false;
     $('bulkConfirmYes').focus();
   });
@@ -595,18 +605,18 @@
       const res = hasApi ? await S.p(S.api.runtime.sendMessage, { type: 'removeBookmarks', ids: ids }) : { removedIds: ids };
       const gone = res && Array.isArray(res.removedIds) ? res.removedIds.filter(function (id) { return ids.includes(id); }) : [];
       const failed = ids.length - gone.length;
-      if (!gone.length) { note('Could not remove the selected bookmarks. Nothing was changed.'); return; }
+      if (!gone.length) { note(t('couldNotRemoveSelected')); return; }
       tagMap = S.tags.forget(tagMap, gone);
       S.settle(saveTags(), 'saving tags');
       noteMap = S.notes.forget(noteMap, gone);
       S.settle(saveNotes(), 'saving notes');
       paintTagFilter();
-      let message = 'Removed ' + plural(gone.length, 'bookmark', 'bookmarks') + '.';
+      let message = t('removedCount', [plural(gone.length, 'bookmark', 'bookmarks')]);
       if (failed) message += ' Could not remove ' + plural(failed, 'bookmark', 'bookmarks') + '.';
       if (res.cleanupFailed) message += ' The search index could not be updated.';
       afterBulk(gone, message);
     } catch (e) {
-      note('Could not confirm which bookmarks were removed. Reopen this view to check.');
+      note(t('couldNotConfirmRemoved'));
     } finally { removing = false; }
   }
 
@@ -625,9 +635,9 @@
       try {
         const res = await S.p(S.api.runtime.sendMessage, { type: 'moveBookmarks', ids: ids, folder: folder });
         if (res && typeof res.moved === 'number') moved = res.moved;
-      } catch (e) { note('Could not move those bookmarks.'); return; }
+      } catch (e) { note(t('couldNotMove')); return; }
     }
-    afterBulk([], moved === 1 ? 'Moved 1 bookmark to ' + folder + '.' : 'Moved ' + moved + ' bookmarks to ' + folder + '.');
+    afterBulk([], t('movedTo', [plural(moved, 'bookmark', 'bookmarks'), folder]));
   });
 
   function syncClearButtons() {
@@ -677,7 +687,7 @@
     const out = $('searchResults');
     out.innerHTML = '';
     $('searchCount').textContent = '';
-    const li = emptyEl('Type a phrase you remember.', 'Search runs over the text of every saved page, not just the title.');
+    const li = emptyEl(t('typePhrase'), t('typePhraseSub'));
     const docs = await allDocs();
     const examples = pickExamples(docs);
     if (examples.length) {
@@ -720,11 +730,11 @@
     const hits = S.search.searchDocs(docs, query, 50);
     out.innerHTML = '';
     if (!hits.length) {
-      $('searchCount').textContent = 'no matches';
-      out.appendChild(emptyEl('No saved page mentions that.', 'Only pages saved while indexing was on have their text. New bookmarks get indexed as you save them.'));
+      $('searchCount').textContent = t('noMatches');
+      out.appendChild(emptyEl(t('noPageMentions'), t('noPageMentionsSub')));
       return;
     }
-    $('searchCount').textContent = plural(hits.length, 'match', 'matches') + ' in ' + plural(docs.length, 'page', 'pages');
+    $('searchCount').textContent = t('matchesInPages', [plural(hits.length, 'match', 'matches'), plural(docs.length, 'page', 'pages')]);
     hits.forEach(function (h, i) {
       out.appendChild(cardEl(
         { url: h.url, title: h.title || h.url, snippet: h.snippet, badge: h.textMatched ? 'in page text' : 'in title' },
@@ -794,7 +804,7 @@
       forget.type = 'button';
       forget.className = 'x';
       forget.textContent = '\u00d7';
-      forget.setAttribute('aria-label', 'Forget the saved search ' + item.q);
+      forget.setAttribute('aria-label', t('forgetSavedSearch', [item.q]));
       forget.addEventListener('click', function () {
         savedSearches = S.searches.remove(savedSearches, item.q);
         S.settle(saveSearches(), 'saving searches');
@@ -860,33 +870,33 @@
 
     const totals = $('insightTotals');
     totals.textContent = '';
-    totals.appendChild(statCard('pages saved', s.total));
-    totals.appendChild(statCard('sites', s.hosts));
-    totals.appendChild(statCard('topics in use', folders.length));
-    totals.appendChild(statCard('pages searchable', indexed));
+    totals.appendChild(statCard(t('pagesSaved'), s.total));
+    totals.appendChild(statCard(t('sites'), s.hosts));
+    totals.appendChild(statCard(t('topicsInUse'), folders.length));
+    totals.appendChild(statCard(t('pagesSearchable'), indexed));
 
     const ages = $('insightAges');
     ages.textContent = '';
     const buckets = S.insights.ageBuckets(shelf);
     const maxAge = Math.max.apply(null, buckets.map(function (b) { return b.count; }));
-    buckets.forEach(function (b) { ages.appendChild(barRow(b.label, b.count, maxAge)); });
+    buckets.forEach(function (b) { ages.appendChild(barRow(t('age_' + b.key), b.count, maxAge)); });
 
     const hosts = $('insightHosts');
     hosts.textContent = '';
     const top = S.insights.topHosts(shelf, 6);
     const maxHost = top.length ? top[0].count : 0;
-    if (!top.length) hosts.appendChild(emptyEl('No sites yet.', 'Save a page and it shows up here.'));
+    if (!top.length) hosts.appendChild(emptyEl(t('noSitesYet'), t('savePageShows')));
     top.forEach(function (h) { hosts.appendChild(barRow(h.host, h.count, maxHost)); });
 
     const topics = $('insightTopics');
     topics.textContent = '';
     const maxTopic = folders.length ? folders[0].count : 0;
-    if (!folders.length) topics.appendChild(emptyEl('No topics yet.', 'Run "Sort my existing bookmarks now" and this fills in.'));
+    if (!folders.length) topics.appendChild(emptyEl(t('noTopicsYet'), t('runSortFills')));
     folders.forEach(function (f) { topics.appendChild(barRow(f.title, f.count, maxTopic)); });
 
     const note = [];
-    if (s.total) note.push(s.overAYear ? s.overAYear + ' of these were saved over a year ago.' : 'Nothing here is over a year old.');
-    if (failures) note.push(failures + ' ' + (failures === 1 ? 'page' : 'pages') + ' did not index; the search view lists them with the reason.');
+    if (s.total) note.push(s.overAYear ? t('overAYear', [s.overAYear]) : t('nothingOverYear'));
+    if (failures) note.push(t('pagesDidNotIndex', [plural(failures, 'page', 'pages')]));
     $('insightNote').textContent = note.join(' ');
   }
 
@@ -922,18 +932,18 @@
     $('exportJson').addEventListener('click', async function () {
       const shelf = await currentShelf();
       const count = S.transfer.rows(shelf).length;
-      if (!count) { transferNote('There is nothing to export yet.'); return; }
+      if (!count) { transferNote(t('nothingToExport')); return; }
       const stamp = new Date().toISOString().slice(0, 10);
       download('shelfmark-' + stamp + '.json', S.transfer.toJSON(shelf, tagMap, noteMap), 'application/json');
-      transferNote('Exported ' + plural(count, 'bookmark', 'bookmarks') + ' as JSON, with tags and notes.');
+      transferNote(t('exportedJson', [plural(count, 'bookmark', 'bookmarks')]));
     });
     $('exportHtml').addEventListener('click', async function () {
       const shelf = await currentShelf();
       const count = S.transfer.rows(shelf).length;
-      if (!count) { transferNote('There is nothing to export yet.'); return; }
+      if (!count) { transferNote(t('nothingToExport')); return; }
       const stamp = new Date().toISOString().slice(0, 10);
       download('shelfmark-' + stamp + '.html', S.transfer.toNetscape(shelf), 'text/html');
-      transferNote('Exported ' + plural(count, 'bookmark', 'bookmarks') + ' as a bookmarks file.');
+      transferNote(t('exportedHtml', [plural(count, 'bookmark', 'bookmarks')]));
     });
     $('importFile').addEventListener('change', function () {
       $('importGo').disabled = !($('importFile').files && $('importFile').files.length);
@@ -943,14 +953,14 @@
       const file = $('importFile').files && $('importFile').files[0];
       if (!file) return;
       let text;
-      try { text = await file.text(); } catch (e) { transferNote('Could not read that file.'); return; }
+      try { text = await file.text(); } catch (e) { transferNote(t('couldNotReadFile')); return; }
       const isJson = /\.json$/i.test(file.name) || /^\s*[\[{]/.test(text);
       const parsed = isJson ? S.transfer.fromJSON(text) : S.transfer.fromNetscape(text);
       if (parsed.error) { transferNote(parsed.error); return; }
       let added = 0;
       let skipped = 0;
       let failed = 0;
-      if (!hasApi) { transferNote('Load the extension to import bookmarks.'); return; }
+      if (!hasApi) { transferNote(t('loadExtensionImport')); return; }
       if (hasApi) {
         try {
           const res = await S.p(S.api.runtime.sendMessage, { type: 'importBookmarks', items: parsed.bookmarks });
@@ -958,7 +968,7 @@
           added = res.added;
           skipped = res.skipped || 0;
           failed = res.failed || 0;
-        } catch (e) { transferNote('Could not add those bookmarks.'); return; }
+        } catch (e) { transferNote(t('couldNotAddBookmarks')); return; }
       }
       // A backup carries tags and notes by address; put them back on the ids
       // the bookmarks have here.
@@ -980,11 +990,11 @@
           if (id && !S.notes.has(noteMap, id)) noteMap = S.notes.set(noteMap, id, n.note);
         });
         try { await S.p(S.api.storage.local.set, { tags: tagMap, notes: noteMap }); }
-        catch (e) { transferNote('Bookmarks processed, but tags and notes could not be restored.'); return; }
+        catch (e) { transferNote(t('tagsNotesNotRestored')); return; }
         paintTagFilter();
       }
       refreshStats(0);
-      let result = 'Added ' + plural(added, 'bookmark', 'bookmarks') + ', skipped ' + skipped + ' already here.';
+      let result = t('importResult', [plural(added, 'bookmark', 'bookmarks'), skipped]);
       if (failed) result += ' Could not add ' + plural(failed, 'bookmark', 'bookmarks') + '.';
       transferNote(result);
     });
@@ -997,7 +1007,7 @@
       savedSearches = S.searches.add(savedSearches, q);
       S.settle(saveSearches(), 'saving searches');
       paintSearches();
-      note('Saved that search.');
+      note(t('savedThatSearch'));
     });
   }
 
@@ -1019,10 +1029,10 @@
     stats.topics = await countTopics();
     stats.forgotten = await countForgotten();
     paintStats();
-    const note = indexed + ' of ' + total + ' bookmarks indexed.';
+    const note = t('indexedNote', [indexed, total]);
     $('indexNote').textContent = summary && summary.count ? note + ' ' + summary.message + '.' : note;
     renderIndexFailures(failures);
-    $('sideStats').textContent = plural(indexed, 'page', 'pages') + ' searchable';
+    $('sideStats').textContent = t('pagesSearchableCount', [plural(indexed, 'page', 'pages')]);
   }
 
   /* The pages that did not make it, named, so a person can see which ones and
@@ -1046,7 +1056,7 @@
     }
     if (failures.length > items.length) {
       const more = document.createElement('li');
-      more.textContent = 'and ' + (failures.length - items.length) + ' more';
+      more.textContent = t('andMore', [failures.length - items.length]);
       list.appendChild(more);
     }
     list.hidden = false;
@@ -1078,7 +1088,7 @@
     const list = $('duplicatesList');
     if (!list) return;
     list.textContent = '';
-    list.appendChild(emptyEl('Looking for duplicates\u2026', ''));
+    list.appendChild(emptyEl(t('lookingDuplicates'), ''));
     let groups = [];
     try {
       const res = await S.p(S.api.runtime.sendMessage, { type: 'duplicates' });
@@ -1086,18 +1096,18 @@
       groups = (res && res.groups) || [];
     } catch (e) {
       list.textContent = '';
-      list.appendChild(emptyEl('Could not read your bookmarks.', e && e.message ? e.message : 'Try again in a moment.'));
+      list.appendChild(emptyEl(t('couldNotReadBookmarks'), e && e.message ? e.message : t('tryAgainMoment')));
       return;
     }
     list.textContent = '';
     const copies = groups.reduce(function (n, g) { return n + g.items.length; }, 0);
     stats.duplicates = groups.length;
     $('duplicatesCount').textContent = groups.length
-      ? plural(groups.length, 'page', 'pages') + ', ' + copies + ' copies'
+      ? t('duplicatesCount', [plural(groups.length, 'page', 'pages'), copies])
       : '';
     if ($('navDuplicates')) $('navDuplicates').textContent = groups.length || '';
     if (!groups.length) {
-      list.appendChild(emptyEl('No duplicates.', 'Every saved page is in your bookmarks once. Save the same page twice and it will show up here.'));
+      list.appendChild(emptyEl(t('noDuplicates'), t('noDuplicatesSub')));
       return;
     }
     groups.forEach(function (g) {
@@ -1114,7 +1124,7 @@
       head.appendChild(title);
       const chip = document.createElement('span');
       chip.className = 'chip mono';
-      chip.textContent = g.items.length + ' copies';
+      chip.textContent = t('copies', [g.items.length]);
       head.appendChild(chip);
       li.appendChild(head);
       const rows = document.createElement('ul');
@@ -1123,7 +1133,7 @@
         const row = document.createElement('li');
         const when = document.createElement('span');
         when.className = 'muted';
-        when.textContent = (i === 0 ? 'First saved ' : 'Saved ') + S.remind.ageLabel(b.dateAdded);
+        when.textContent = t(i === 0 ? 'firstSaved' : 'savedAge', [S.remind.ageLabel(b.dateAdded)]);
         const link = document.createElement('a');
         link.href = b.url;
         link.rel = 'noreferrer noopener';
@@ -1132,7 +1142,7 @@
         const open = document.createElement('button');
         open.type = 'button';
         open.className = 'ghost';
-        open.textContent = 'Open';
+        open.textContent = t('open');
         open.addEventListener('click', function () { openUrl(b.url); });
         row.appendChild(link);
         row.appendChild(when);
@@ -1149,7 +1159,7 @@
     box.innerHTML = '';
     const loading = document.createElement('div');
     loading.className = 'empty';
-    loading.textContent = 'Reading your bookmark tree…';
+    loading.textContent = t('readingTree');
     box.appendChild(loading);
 
     let topics = [];
@@ -1179,12 +1189,12 @@
     if (!stats.forgotten) stats.forgotten = await countForgotten();
     paintStats();
     $('topicsCount').textContent = topics.length
-      ? plural(topics.length, 'folder', 'folders') + ', ' + plural(topics.reduce(function (n, t) { return n + t.items.length; }, 0), 'bookmark', 'bookmarks')
+      ? t('topicsCount', [plural(topics.length, 'folder', 'folders'), plural(topics.reduce(function (n, x) { return n + x.items.length; }, 0), 'bookmark', 'bookmarks')])
       : '';
     if (!topics.length) {
       const none = document.createElement('div');
       none.className = 'empty';
-      none.innerHTML = '<strong>No sorted topics yet.</strong>Save a bookmark and it lands here automatically, or sort the ones you already have below.';
+      none.innerHTML = '<strong>' + esc(t('noSortedTopics')) + '</strong>' + esc(t('noSortedTopicsSub'));
       box.appendChild(none);
       return;
     }
@@ -1228,37 +1238,37 @@
   }
 
   $('organizeNow').addEventListener('click', async function () {
-    if (!hasApi) { $('organizeStatus').textContent = 'Needs the extension loaded in a browser.'; return; }
-    if (!window.confirm('Sort all existing bookmarks into topic folders? Bookmarks stay yours; they just move into an "Auto-sorted" folder you can undo.')) return;
-    $('organizeStatus').textContent = 'Sorting… this walks every bookmark, so give it a moment on a large library.';
+    if (!hasApi) { $('organizeStatus').textContent = t('needsExtension'); return; }
+    if (!window.confirm(t('confirmSortAll'))) return;
+    $('organizeStatus').textContent = t('sortingWait');
     try {
       const res = await S.p(S.api.runtime.sendMessage, { type: 'organizeExisting' });
-      if (res && res.error) { $('organizeStatus').textContent = 'Sorting failed: ' + res.error; return; }
-      const parts = ['Sorted ' + res.moved + ' of ' + res.total + ' bookmarks'];
-      if (res.already) parts.push(res.already + ' were already in the right folder');
-      if (res.unmatched) parts.push(res.unmatched + ' matched no rule and stayed where they were');
-      if (res.failed) parts.push(res.failed + ' could not be moved');
+      if (res && res.error) { $('organizeStatus').textContent = t('sortingFailed', [res.error]); return; }
+      const parts = [t('sortedOf', [res.moved, res.total])];
+      if (res.already) parts.push(t('alreadyRightFolder', [res.already]));
+      if (res.unmatched) parts.push(t('matchedNoRule', [res.unmatched]));
+      if (res.failed) parts.push(t('couldNotBeMoved', [res.failed]));
       $('organizeStatus').textContent = parts.join('. ') + '.';
       if (res.unmatched) $('organizeRest').hidden = false;
       S.settle(loadTopics(), 'loading topics');
       S.settle(loadIndexNote(), 'counting indexed pages');
     } catch (e) {
-      $('organizeStatus').textContent = 'Sorting failed: ' + e.message;
+      $('organizeStatus').textContent = t('sortingFailed', [e.message]);
     }
   });
 
   $('organizeRest').addEventListener('click', async function () {
     if (!hasApi) return;
-    if (!window.confirm('File the bookmarks that matched no rule into folders by site? Sites with a single bookmark go to Misc.')) return;
-    $('organizeStatus').textContent = 'Filing the rest by site…';
+    if (!window.confirm(t('confirmFileBySite'))) return;
+    $('organizeStatus').textContent = t('filingBySite');
     try {
       const res = await S.p(S.api.runtime.sendMessage, { type: 'organizeBySite' });
-      if (res && res.error) { $('organizeStatus').textContent = 'Failed: ' + res.error; return; }
-      $('organizeStatus').textContent = 'Filed ' + res.moved + ' of ' + res.considered + ' remaining bookmarks into ' + res.sites + ' site folders.';
+      if (res && res.error) { $('organizeStatus').textContent = t('failed', [res.error]); return; }
+      $('organizeStatus').textContent = t('filedRest', [res.moved, res.considered, res.sites]);
       $('organizeRest').hidden = true;
       S.settle(loadTopics(), 'loading topics');
     } catch (e) {
-      $('organizeStatus').textContent = 'Failed: ' + e.message;
+      $('organizeStatus').textContent = t('failed', [e.message]);
     }
   });
 
@@ -1333,27 +1343,27 @@
     if (!b || !S.theme) return;
     const resolved = document.documentElement.getAttribute('data-theme');
     b.setAttribute('aria-pressed', resolved === 'dark' ? 'true' : 'false');
-    b.title = resolved === 'dark' ? 'Switch to the light theme' : 'Switch to the dark theme';
+    b.title = t(resolved === 'dark' ? 'switchToLight' : 'switchToDark');
   }
 
   /* ---- command palette: one field for everything ---- */
   const COMMANDS = [
-    { label: 'Go to Forgotten', hint: 'View', run: function () { location.hash = '#forgotten'; } },
-    { label: 'Search inside saved pages', hint: 'View', run: function () { location.hash = '#search'; } },
-    { label: 'Go to Topics', hint: 'View', run: function () { location.hash = '#topics'; } },
-    { label: 'Show duplicate bookmarks', hint: 'View', run: function () { location.hash = '#duplicates'; } },
-    { label: 'Import or export bookmarks', hint: 'View', run: function () { location.hash = '#transfer'; } },
-    { label: 'Show insights about my shelf', hint: 'View', run: function () { location.hash = '#insights'; } },
-    { label: 'Sort my existing bookmarks now', hint: 'Action', run: function () {
+    { label: t('cmdForgotten'), hint: t('hintView'), run: function () { location.hash = '#forgotten'; } },
+    { label: t('cmdSearch'), hint: t('hintView'), run: function () { location.hash = '#search'; } },
+    { label: t('cmdTopics'), hint: t('hintView'), run: function () { location.hash = '#topics'; } },
+    { label: t('cmdDuplicates'), hint: t('hintView'), run: function () { location.hash = '#duplicates'; } },
+    { label: t('cmdTransfer'), hint: t('hintView'), run: function () { location.hash = '#transfer'; } },
+    { label: t('cmdInsights'), hint: t('hintView'), run: function () { location.hash = '#insights'; } },
+    { label: t('cmdSort'), hint: t('hintAction'), run: function () {
         location.hash = '#topics';
         setTimeout(function () { const b = $('organizeNow'); if (b) b.click(); }, 200);
       } },
-    { label: 'Index my saved pages now', hint: 'Action', run: function () { S.settle(runReindex(), 'reindexing saved pages'); } },
-    { label: 'Switch between light and dark', hint: 'Theme', run: function () {
+    { label: t('cmdIndex'), hint: t('hintAction'), run: function () { S.settle(runReindex(), 'reindexing saved pages'); } },
+    { label: t('cmdTheme'), hint: t('hintTheme'), run: function () {
         if (S.theme) S.theme.toggle();
         syncThemeButton();
       } },
-    { label: 'Open settings', hint: 'Page', run: function () { S.api.runtime.openOptionsPage(); } }
+    { label: t('cmdSettings'), hint: t('hintPage'), run: function () { S.api.runtime.openOptionsPage(); } }
   ];
 
   async function runReindex() {
@@ -1405,7 +1415,7 @@
     if (!palItems.length) {
       const li = document.createElement('li');
       li.className = 'pal-empty';
-      li.textContent = 'Nothing matches that.';
+      li.textContent = t('nothingMatches');
       list.appendChild(li);
       return;
     }

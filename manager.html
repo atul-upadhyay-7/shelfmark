@@ -8,40 +8,40 @@
 <link rel="stylesheet" href="manager.css">
 </head>
 <body>
-  <a class="skip" href="#main">Skip to your bookmarks</a>
+  <a class="skip" href="#main" data-i18n="skipToBookmarks">Skip to your bookmarks</a>
   <div class="shell">
     <aside class="side">
       <div class="brand row">
         <img src="icons/icon48.png" width="26" height="26" alt="">
-        <span class="wordmark">Shelfmark</span>
-        <a class="mobileonly" id="settingsTop" href="options.html">Settings</a>
+        <span class="wordmark" data-i18n="appName">Shelfmark</span>
+        <a class="mobileonly" id="settingsTop" href="options.html" data-i18n="settings">Settings</a>
       </div>
-      <nav aria-label="Views">
-        <p class="navlabel">Library</p>
+      <nav aria-label="Views" data-i18n-attr="aria-label:views">
+        <p class="navlabel" data-i18n="library">Library</p>
         <a href="#forgotten" data-view="forgotten" class="navlink">
-          <span>Forgotten</span><span class="navcount" id="navForgotten"></span>
+          <span data-i18n="forgotten">Forgotten</span><span class="navcount" id="navForgotten"></span>
         </a>
         <a href="#search" data-view="search" class="navlink">
-          <span>Search pages</span><span class="navcount" id="navIndexed"></span>
+          <span data-i18n="searchPages">Search pages</span><span class="navcount" id="navIndexed"></span>
         </a>
         <a href="#topics" data-view="topics" class="navlink">
-          <span>Topics</span><span class="navcount" id="navTopics"></span>
+          <span data-i18n="topics">Topics</span><span class="navcount" id="navTopics"></span>
         </a>
-        <p class="navlabel">Manage</p>
+        <p class="navlabel" data-i18n="manage">Manage</p>
         <a href="#duplicates" data-view="duplicates" class="navlink">
-          <span>Duplicates</span><span class="navcount" id="navDuplicates"></span>
+          <span data-i18n="duplicates">Duplicates</span><span class="navcount" id="navDuplicates"></span>
         </a>
         <a href="#transfer" data-view="transfer" class="navlink">
-          <span>Transfer</span>
+          <span data-i18n="transfer">Transfer</span>
         </a>
         <a href="#insights" data-view="insights" class="navlink">
-          <span>Insights</span>
+          <span data-i18n="insights">Insights</span>
         </a>
       </nav>
       <div class="sidefoot">
         <div id="sideStats" class="muted"></div>
-        <a href="options.html" id="settingsLink">Settings <span aria-hidden="true">↗</span></a>
-        <p class="sidehint"><span class="kbd">/</span> to search &middot; <span class="kbd">&uarr;</span><span class="kbd">&darr;</span> to move</p>
+        <a href="options.html" id="settingsLink"><span data-i18n="settings">Settings</span> <span aria-hidden="true">↗</span></a>
+        <p class="sidehint" data-i18n="sideHint">/ to search &middot; &uarr;&darr; to move</p>
       </div>
     </aside>
 
@@ -51,10 +51,10 @@
           <svg class="glyph" width="15" height="15" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
           </svg>
-          <span class="command-text">Find a bookmark or command</span>
+          <span class="command-text" data-i18n="findBookmarkCommand">Find a bookmark or command</span>
           <span class="command-keys"><span class="kbd">Ctrl / ⌘</span><span class="kbd">K</span></span>
         </button>
-        <button id="themeToggle" class="iconbtn" type="button" aria-label="Switch between light and dark" title="Light or dark">
+        <button id="themeToggle" class="iconbtn" type="button" aria-label="Switch between light and dark" title="Light or dark" data-i18n-attr="aria-label:switchLightDark;title:lightOrDark">
           <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.5">
             <circle cx="8" cy="8" r="3.2"></circle>
             <path d="M8 1.4v1.6M8 13v1.6M1.4 8h1.6M13 8h1.6M3.3 3.3l1.1 1.1M11.6 11.6l1.1 1.1M12.7 3.3l-1.1 1.1M4.4 11.6l-1.1 1.1" stroke-linecap="round"></path>
@@ -63,76 +63,76 @@
       </div>
 
       <div class="statstrip" id="statStrip">
-        <div class="stat"><b class="num" id="statSaved">0</b><span>saved</span></div>
-        <div class="stat"><b class="num" id="statIndexed">0</b><span>searchable</span></div>
-        <div class="stat"><b class="num" id="statForgotten">0</b><span>forgotten</span></div>
-        <div class="stat"><b class="num" id="statTopics">0</b><span id="statTopicsLabel">topics</span></div>
+        <div class="stat"><b class="num" id="statSaved">0</b><span data-i18n="statSaved">saved</span></div>
+        <div class="stat"><b class="num" id="statIndexed">0</b><span data-i18n="statSearchable">searchable</span></div>
+        <div class="stat"><b class="num" id="statForgotten">0</b><span data-i18n="statForgotten">forgotten</span></div>
+        <div class="stat"><b class="num" id="statTopics">0</b><span id="statTopicsLabel" data-i18n="topics">topics</span></div>
       </div>
 
       <section id="view-forgotten" class="view" aria-labelledby="h-forgotten">
         <div class="viewhead">
           <div>
-            <h1 id="h-forgotten">Rediscover your bookmarks</h1>
-            <p class="muted">Saved pages you haven’t returned to yet, oldest first.</p>
+            <h1 id="h-forgotten" data-i18n="rediscover">Rediscover your bookmarks</h1>
+            <p class="muted" data-i18n="rediscoverSub">Saved pages you haven’t returned to yet, oldest first.</p>
           </div>
           <span class="count" id="forgottenCount" aria-live="polite"></span>
         </div>
         <div class="toolbar">
-          <div class="seg" role="group" aria-label="Filter by age">
-            <button class="segbtn active" data-age="0" type="button" aria-pressed="true">All</button>
-            <button class="segbtn" data-age="30" type="button" aria-pressed="false">30+ days</button>
-            <button class="segbtn" data-age="90" type="button" aria-pressed="false">90+ days</button>
+          <div class="seg" role="group" aria-label="Filter by age" data-i18n-attr="aria-label:filterByAge">
+            <button class="segbtn active" data-age="0" type="button" aria-pressed="true" data-i18n="all">All</button>
+            <button class="segbtn" data-age="30" type="button" aria-pressed="false" data-i18n="days30">30+ days</button>
+            <button class="segbtn" data-age="90" type="button" aria-pressed="false" data-i18n="days90">90+ days</button>
           </div>
           <label class="selall">
             <input type="checkbox" id="selectAll">
-            <span>Select all</span>
+            <span data-i18n="selectAll">Select all</span>
           </label>
           <div class="field filterfield">
             <svg class="glyph" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
               <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
             </svg>
-            <input id="filterText" type="search" placeholder="Filter by title or site" autocomplete="off" aria-label="Filter saved pages" aria-describedby="forgottenCount">
-            <button class="clear" id="filterClear" type="button" aria-label="Clear the filter" hidden>&times;</button>
+            <input id="filterText" type="search" placeholder="Filter by title or site" autocomplete="off" aria-label="Filter saved pages" data-i18n-attr="placeholder:filterTitleSite;aria-label:filterSavedPages" aria-describedby="forgottenCount">
+            <button class="clear" id="filterClear" type="button" aria-label="Clear the filter" hidden data-i18n-attr="aria-label:clearFilter">&times;</button>
           </div>
         </div>
-        <div class="bulkbar" id="bulkBar" hidden aria-label="Selected bookmarks">
+        <div class="bulkbar" id="bulkBar" hidden aria-label="Selected bookmarks" data-i18n-attr="aria-label:selectedBookmarks">
           <span class="bulkcount" id="bulkCount" aria-live="polite"></span>
           <div class="bulkacts">
-            <select id="bulkFolder" aria-label="Folder to move the selected bookmarks into"></select>
-            <button type="button" class="ghost" id="bulkMove">Move</button>
-            <button type="button" class="ghost danger" id="bulkRemove">Remove</button>
-            <button type="button" class="ghost" id="bulkClear">Clear</button>
+            <select id="bulkFolder" aria-label="Folder to move the selected bookmarks into" data-i18n-attr="aria-label:folderToMove"></select>
+            <button type="button" class="ghost" id="bulkMove" data-i18n="move">Move</button>
+            <button type="button" class="ghost danger" id="bulkRemove" data-i18n="remove">Remove</button>
+            <button type="button" class="ghost" id="bulkClear" data-i18n="clear">Clear</button>
           </div>
           <div class="bulkconfirm" id="bulkConfirm" hidden>
             <span id="bulkConfirmText"></span>
-            <button type="button" class="danger" id="bulkConfirmYes">Remove them</button>
-            <button type="button" class="ghost" id="bulkConfirmNo">Keep them</button>
+            <button type="button" class="danger" id="bulkConfirmYes" data-i18n="removeThem">Remove them</button>
+            <button type="button" class="ghost" id="bulkConfirmNo" data-i18n="keepThem">Keep them</button>
           </div>
         </div>
         <p class="bulknote" id="bulkNote" hidden aria-live="polite"></p>
-        <div class="tagfilter" id="tagFilter" role="group" aria-label="Filter by tag" hidden></div>
+        <div class="tagfilter" id="tagFilter" role="group" aria-label="Filter by tag" hidden data-i18n-attr="aria-label:filterByTag"></div>
         <ul id="forgottenList" class="grid"></ul>
       </section>
 
       <section id="view-insights" class="view" hidden aria-labelledby="h-insights">
         <div class="viewhead">
           <div>
-            <h1 id="h-insights">Insights</h1>
-            <p class="muted">What the shelf is made of, worked out from your own bookmarks.</p>
+            <h1 id="h-insights" data-i18n="insights">Insights</h1>
+            <p class="muted" data-i18n="insightsSub">What the shelf is made of, worked out from your own bookmarks.</p>
           </div>
           <span class="count" id="insightsCount" aria-live="polite"></span>
         </div>
         <div class="statgrid" id="insightTotals"></div>
         <div class="insightbox">
-          <h2>How old the saves are</h2>
+          <h2 data-i18n="howOldSaves">How old the saves are</h2>
           <ul class="bars" id="insightAges"></ul>
         </div>
         <div class="insightbox">
-          <h2>Sites you save most</h2>
+          <h2 data-i18n="sitesSaveMost">Sites you save most</h2>
           <ul class="bars" id="insightHosts"></ul>
         </div>
         <div class="insightbox">
-          <h2>Topics</h2>
+          <h2 data-i18n="topics">Topics</h2>
           <ul class="bars" id="insightTopics"></ul>
         </div>
         <p class="muted" id="insightNote"></p>
@@ -141,24 +141,24 @@
       <section id="view-transfer" class="view" hidden aria-labelledby="h-transfer">
         <div class="viewhead">
           <div>
-            <h1 id="h-transfer">Import and export</h1>
-            <p class="muted">Export your bookmarks to a file or bring them in from another browser. The file is read on this device. Shelfmark may fetch imported pages for search.</p>
+            <h1 id="h-transfer" data-i18n="importExport">Import and export</h1>
+            <p class="muted" data-i18n="transferSub">Export your bookmarks to a file or bring them in from another browser. The file is read on this device. Shelfmark may fetch imported pages for search.</p>
           </div>
         </div>
         <div class="transferbox">
-          <h2>Export</h2>
-          <p class="muted">JSON includes bookmarks, tags and notes. HTML exports bookmarks only for use in other browsers. Both formats export one row per address without folders.</p>
+          <h2 data-i18n="export">Export</h2>
+          <p class="muted" data-i18n="exportSub">JSON includes bookmarks, tags and notes. HTML exports bookmarks only for use in other browsers. Both formats export one row per address without folders.</p>
           <div class="transferacts">
-            <button type="button" id="exportJson">Export as JSON</button>
-            <button type="button" id="exportHtml">Export as HTML</button>
+            <button type="button" id="exportJson" data-i18n="exportJson">Export as JSON</button>
+            <button type="button" id="exportHtml" data-i18n="exportHtml">Export as HTML</button>
           </div>
         </div>
         <div class="transferbox">
-          <h2>Import</h2>
-          <p class="muted">Import a Shelfmark JSON backup or a bookmarks HTML file. Existing addresses are not added again. JSON combines tags and only fills blank notes.</p>
+          <h2 data-i18n="import">Import</h2>
+          <p class="muted" data-i18n="importSub">Import a Shelfmark JSON backup or a bookmarks HTML file. Existing addresses are not added again. JSON combines tags and only fills blank notes.</p>
           <div class="transferacts">
-            <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" aria-label="Choose a bookmarks file">
-            <button type="button" id="importGo" disabled>Import</button>
+            <input type="file" id="importFile" accept=".json,.html,.htm,application/json,text/html" aria-label="Choose a bookmarks file" data-i18n-attr="aria-label:chooseBookmarksFile">
+            <button type="button" id="importGo" disabled data-i18n="import">Import</button>
           </div>
         </div>
         <p class="bulknote" id="transferNote" hidden aria-live="polite"></p>
@@ -167,8 +167,8 @@
       <section id="view-search" class="view" hidden aria-labelledby="h-search">
         <div class="viewhead">
           <div>
-            <h1 id="h-search">Search inside pages</h1>
-            <p class="muted">Searches the actual text of pages you saved, not just titles. <span id="indexNote"></span></p>
+            <h1 id="h-search" data-i18n="searchInsidePages">Search inside pages</h1>
+            <p class="muted"><span data-i18n="searchSub">Searches the actual text of pages you saved, not just titles.</span> <span id="indexNote"></span></p>
             <ul id="indexFailures" class="index-failures" hidden></ul>
           </div>
           <span class="count" id="searchCount" aria-live="polite"></span>
@@ -177,12 +177,12 @@
           <svg class="glyph" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
             <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
           </svg>
-          <input id="bigSearch" type="search" placeholder="Try a phrase you remember from the page" autocomplete="off" aria-label="Search inside saved pages">
-          <button class="clear" id="searchClear" type="button" aria-label="Clear the search" hidden>&times;</button>
+          <input id="bigSearch" type="search" placeholder="Try a phrase you remember from the page" autocomplete="off" aria-label="Search inside saved pages" data-i18n-attr="placeholder:searchPlaceholder;aria-label:searchInsideSaved">
+          <button class="clear" id="searchClear" type="button" aria-label="Clear the search" hidden data-i18n-attr="aria-label:clearSearch">&times;</button>
         </div>
         <div class="saverow">
-          <button type="button" class="ghost" id="saveSearch" hidden>Save this search</button>
-          <div class="savedrow" id="savedSearches" role="group" aria-label="Saved searches" hidden></div>
+          <button type="button" class="ghost" id="saveSearch" hidden data-i18n="saveThisSearch">Save this search</button>
+          <div class="savedrow" id="savedSearches" role="group" aria-label="Saved searches" hidden data-i18n-attr="aria-label:savedSearches"></div>
         </div>
         <ul id="searchResults" class="grid searchgrid"></ul>
       </section>
@@ -190,23 +190,23 @@
       <section id="view-topics" class="view" hidden aria-labelledby="h-topics">
         <div class="viewhead">
           <div>
-            <h1 id="h-topics">Topics</h1>
-            <p class="muted">New bookmarks are sorted here automatically, inside an &ldquo;Auto-sorted&rdquo; folder in Other bookmarks.</p>
+            <h1 id="h-topics" data-i18n="topics">Topics</h1>
+            <p class="muted" data-i18n="topicsSub">New bookmarks are sorted here automatically, inside an &ldquo;Auto-sorted&rdquo; folder in Other bookmarks.</p>
           </div>
           <span class="count" id="topicsCount"></span>
         </div>
         <div id="topicList" class="topicgrid"></div>
         <div class="organizeBox">
-          <button id="organizeNow" class="primary" type="button">Sort my existing bookmarks now</button>
-          <button id="organizeRest" type="button" hidden>Sort the rest by site</button>
+          <button id="organizeNow" class="primary" type="button" data-i18n="sortExistingNow">Sort my existing bookmarks now</button>
+          <button id="organizeRest" type="button" hidden data-i18n="sortRestBySite">Sort the rest by site</button>
           <span id="organizeStatus" class="muted" role="status" aria-live="polite"></span>
         </div>
       </section>
       <section id="view-duplicates" class="view" hidden aria-labelledby="h-duplicates">
         <div class="viewhead">
           <div>
-            <h1 id="h-duplicates">Duplicates</h1>
-            <p class="muted">The same page saved more than once. Two links count as the same page when they differ only by http or https, a www., a trailing slash, a #section, or a tracking parameter such as utm_source.</p>
+            <h1 id="h-duplicates" data-i18n="duplicates">Duplicates</h1>
+            <p class="muted" data-i18n="duplicatesSub">The same page saved more than once. Two links count as the same page when they differ only by http or https, a www., a trailing slash, a #section, or a tracking parameter such as utm_source.</p>
           </div>
           <span class="count" id="duplicatesCount" aria-live="polite"></span>
         </div>
@@ -216,28 +216,29 @@
   </div>
 
   <div class="palette" id="palette" hidden>
-    <div class="palette-sheet" role="dialog" aria-modal="true" aria-label="Search and commands">
+    <div class="palette-sheet" role="dialog" aria-modal="true" aria-label="Search and commands" data-i18n-attr="aria-label:searchAndCommands">
       <div class="palette-field">
         <svg class="glyph" width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
           <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
         </svg>
-        <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" aria-label="Search bookmarks and commands" placeholder="Search bookmarks, or type a command" autocomplete="off" spellcheck="false">
+        <input id="paletteInput" type="text" role="combobox" aria-expanded="true" aria-controls="paletteList" aria-autocomplete="list" aria-label="Search bookmarks and commands" placeholder="Search bookmarks, or type a command" data-i18n-attr="aria-label:searchBookmarksCommands;placeholder:palettePlaceholder" autocomplete="off" spellcheck="false">
         <span class="kbd">esc</span>
       </div>
-      <ul id="paletteList" role="listbox" aria-label="Results"></ul>
-      <p class="palette-foot"><span class="kbd">&uarr;</span><span class="kbd">&darr;</span> to move <span class="dot">&middot;</span> <span class="kbd">&#8629;</span> to open <span class="dot">&middot;</span> <span class="kbd">esc</span> to close</p>
+      <ul id="paletteList" role="listbox" aria-label="Results" data-i18n-attr="aria-label:results"></ul>
+      <p class="palette-foot" data-i18n="paletteFoot">&uarr;&darr; to move &middot; &#8629; to open &middot; esc to close</p>
     </div>
   </div>
 
-  <nav class="mobilebar" aria-label="Views">
-    <a href="#forgotten" data-view="forgotten">Forgotten</a>
-    <a href="#search" data-view="search">Search</a>
-    <a href="#topics" data-view="topics">Topics</a>
-    <a href="#duplicates" data-view="duplicates">Duplicates</a>
-    <a href="#transfer" data-view="transfer">Transfer</a>
-    <a href="#insights" data-view="insights">Insights</a>
+  <nav class="mobilebar" aria-label="Views" data-i18n-attr="aria-label:views">
+    <a href="#forgotten" data-view="forgotten" data-i18n="forgotten">Forgotten</a>
+    <a href="#search" data-view="search" data-i18n="search">Search</a>
+    <a href="#topics" data-view="topics" data-i18n="topics">Topics</a>
+    <a href="#duplicates" data-view="duplicates" data-i18n="duplicates">Duplicates</a>
+    <a href="#transfer" data-view="transfer" data-i18n="transfer">Transfer</a>
+    <a href="#insights" data-view="insights" data-i18n="insights">Insights</a>
   </nav>
 
+  <script src="lib/i18n.js"></script>
   <script src="lib/theme.js"></script>
   <script src="lib/compat.js"></script>
   <script src="lib/classify.js"></script>
