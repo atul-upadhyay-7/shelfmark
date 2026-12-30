@@ -1,0 +1,894 @@
+{
+  "appName": {
+    "message": "Shelfmark"
+  },
+  "appDescription": {
+    "message": "Sorts new bookmarks into topic folders, reminds you about pages you never opened, and searches inside them. All local."
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "filedOnSave": {
+    "message": "Filed on save"
+  },
+  "saved": {
+    "message": "Saved"
+  },
+  "openPage": {
+    "message": "Open page"
+  },
+  "undoSort": {
+    "message": "Undo sort"
+  },
+  "rules": {
+    "message": "Rules"
+  },
+  "searchTitlesLinks": {
+    "message": "Search titles and links"
+  },
+  "searchBookmarks": {
+    "message": "Search bookmarks"
+  },
+  "clearSearch": {
+    "message": "Clear the search"
+  },
+  "searchHint": {
+    "message": "Press Enter to search inside saved pages"
+  },
+  "matchingBookmarks": {
+    "message": "Matching bookmarks"
+  },
+  "revisitBookmark": {
+    "message": "Revisit a bookmark"
+  },
+  "openManager": {
+    "message": "Open bookmark manager →"
+  },
+  "filedInto": {
+    "message": "Filed into Auto-sorted / "
+  },
+  "leftWhereSaved": {
+    "message": "Left where you saved it"
+  },
+  "backOriginalFolder": {
+    "message": "Back in its original folder"
+  },
+  "sortUndone": {
+    "message": "Sort undone"
+  },
+  "nothingForgottenPopup": {
+    "message": "Nothing forgotten. Every saved page has been opened."
+  },
+  "openItem": {
+    "message": "Open $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupStats": {
+    "message": "$INDEXED$ of $TOTAL$ pages searchable · Auto-sort $STATE$",
+    "placeholders": {
+      "indexed": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "state": {
+        "content": "$3"
+      }
+    }
+  },
+  "on": {
+    "message": "on"
+  },
+  "off": {
+    "message": "off"
+  },
+  "skipToBookmarks": {
+    "message": "Skip to your bookmarks"
+  },
+  "views": {
+    "message": "Views"
+  },
+  "library": {
+    "message": "Library"
+  },
+  "forgotten": {
+    "message": "Forgotten"
+  },
+  "searchPages": {
+    "message": "Search pages"
+  },
+  "topics": {
+    "message": "Topics"
+  },
+  "topic": {
+    "message": "topic"
+  },
+  "manage": {
+    "message": "Manage"
+  },
+  "duplicates": {
+    "message": "Duplicates"
+  },
+  "transfer": {
+    "message": "Transfer"
+  },
+  "insights": {
+    "message": "Insights"
+  },
+  "sideHint": {
+    "message": "/ to search · ↑↓ to move"
+  },
+  "findBookmarkCommand": {
+    "message": "Find a bookmark or command"
+  },
+  "switchLightDark": {
+    "message": "Switch between light and dark"
+  },
+  "lightOrDark": {
+    "message": "Light or dark"
+  },
+  "statSaved": {
+    "message": "saved"
+  },
+  "statSearchable": {
+    "message": "searchable"
+  },
+  "statForgotten": {
+    "message": "forgotten"
+  },
+  "rediscover": {
+    "message": "Rediscover your bookmarks"
+  },
+  "rediscoverSub": {
+    "message": "Saved pages you haven’t returned to yet, oldest first."
+  },
+  "filterByAge": {
+    "message": "Filter by age"
+  },
+  "all": {
+    "message": "All"
+  },
+  "days30": {
+    "message": "30+ days"
+  },
+  "days90": {
+    "message": "90+ days"
+  },
+  "selectAll": {
+    "message": "Select all"
+  },
+  "filterTitleSite": {
+    "message": "Filter by title or site"
+  },
+  "filterSavedPages": {
+    "message": "Filter saved pages"
+  },
+  "clearFilter": {
+    "message": "Clear the filter"
+  },
+  "selectedBookmarks": {
+    "message": "Selected bookmarks"
+  },
+  "folderToMove": {
+    "message": "Folder to move the selected bookmarks into"
+  },
+  "move": {
+    "message": "Move"
+  },
+  "remove": {
+    "message": "Remove"
+  },
+  "clear": {
+    "message": "Clear"
+  },
+  "removeThem": {
+    "message": "Remove them"
+  },
+  "keepThem": {
+    "message": "Keep them"
+  },
+  "filterByTag": {
+    "message": "Filter by tag"
+  },
+  "insightsSub": {
+    "message": "What the shelf is made of, worked out from your own bookmarks."
+  },
+  "howOldSaves": {
+    "message": "How old the saves are"
+  },
+  "sitesSaveMost": {
+    "message": "Sites you save most"
+  },
+  "importExport": {
+    "message": "Import and export"
+  },
+  "transferSub": {
+    "message": "Export your bookmarks to a file or bring them in from another browser. The file is read on this device. Shelfmark may fetch imported pages for search."
+  },
+  "export": {
+    "message": "Export"
+  },
+  "exportSub": {
+    "message": "JSON includes bookmarks, tags and notes. HTML exports bookmarks only for use in other browsers. Both formats export one row per address without folders."
+  },
+  "exportJson": {
+    "message": "Export as JSON"
+  },
+  "exportHtml": {
+    "message": "Export as HTML"
+  },
+  "import": {
+    "message": "Import"
+  },
+  "importSub": {
+    "message": "Import a Shelfmark JSON backup or a bookmarks HTML file. Existing addresses are not added again. JSON combines tags and only fills blank notes."
+  },
+  "chooseBookmarksFile": {
+    "message": "Choose a bookmarks file"
+  },
+  "searchInsidePages": {
+    "message": "Search inside pages"
+  },
+  "searchSub": {
+    "message": "Searches the actual text of pages you saved, not just titles."
+  },
+  "searchPlaceholder": {
+    "message": "Try a phrase you remember from the page"
+  },
+  "searchInsideSaved": {
+    "message": "Search inside saved pages"
+  },
+  "saveThisSearch": {
+    "message": "Save this search"
+  },
+  "savedSearches": {
+    "message": "Saved searches"
+  },
+  "topicsSub": {
+    "message": "New bookmarks are sorted here automatically, inside an “Auto-sorted” folder in Other bookmarks."
+  },
+  "sortExistingNow": {
+    "message": "Sort my existing bookmarks now"
+  },
+  "sortRestBySite": {
+    "message": "Sort the rest by site"
+  },
+  "duplicatesSub": {
+    "message": "The same page saved more than once. Two links count as the same page when they differ only by http or https, a www., a trailing slash, a #section, or a tracking parameter such as utm_source."
+  },
+  "searchAndCommands": {
+    "message": "Search and commands"
+  },
+  "searchBookmarksCommands": {
+    "message": "Search bookmarks and commands"
+  },
+  "palettePlaceholder": {
+    "message": "Search bookmarks, or type a command"
+  },
+  "results": {
+    "message": "Results"
+  },
+  "paletteFoot": {
+    "message": "↑↓ to move · ⏎ to open · esc to close"
+  },
+  "search": {
+    "message": "Search"
+  },
+  "page": {
+    "message": "page"
+  },
+  "pages": {
+    "message": "pages"
+  },
+  "bookmark": {
+    "message": "bookmark"
+  },
+  "bookmarks": {
+    "message": "bookmarks"
+  },
+  "match": {
+    "message": "match"
+  },
+  "matches": {
+    "message": "matches"
+  },
+  "folder": {
+    "message": "folder"
+  },
+  "folders": {
+    "message": "folders"
+  },
+  "thisBookmark": {
+    "message": "this bookmark"
+  },
+  "selectItem": {
+    "message": "Select $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeTag": {
+    "message": "Remove the tag $TAG$",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeTagFrom": {
+    "message": "Remove the tag $TAG$ from $TITLE$",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      },
+      "title": {
+        "content": "$2"
+      }
+    }
+  },
+  "open": {
+    "message": "Open"
+  },
+  "done": {
+    "message": "Done"
+  },
+  "markOpened": {
+    "message": "Mark as opened: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "tag": {
+    "message": "Tag"
+  },
+  "tagName": {
+    "message": "tag name"
+  },
+  "tagItem": {
+    "message": "Tag $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "note": {
+    "message": "Note"
+  },
+  "whySave": {
+    "message": "Why did you save this?"
+  },
+  "noteOn": {
+    "message": "Note on $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveNote": {
+    "message": "Save note"
+  },
+  "cancel": {
+    "message": "Cancel"
+  },
+  "removeBookmark": {
+    "message": "Remove bookmark: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingForgotten": {
+    "message": "Nothing forgotten."
+  },
+  "nothingForgottenSub": {
+    "message": "Every page you saved has been opened at least once. Save something new and it will show up here once it has been sitting a while."
+  },
+  "nothingMatchesFilter": {
+    "message": "Nothing matches that filter."
+  },
+  "tryAllClear": {
+    "message": "Try All, or clear the text filter."
+  },
+  "readingShelf": {
+    "message": "Reading your shelf…"
+  },
+  "noteRemoved": {
+    "message": "Note removed."
+  },
+  "noteSaved": {
+    "message": "Note saved."
+  },
+  "taggedWith": {
+    "message": "Tagged with $TAG$.",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      }
+    }
+  },
+  "noFoldersYet": {
+    "message": "No folders yet"
+  },
+  "couldNotRemoveSelected": {
+    "message": "Could not remove the selected bookmarks. Nothing was changed."
+  },
+  "removedCount": {
+    "message": "Removed $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotConfirmRemoved": {
+    "message": "Could not confirm which bookmarks were removed. Reopen this view to check."
+  },
+  "couldNotMove": {
+    "message": "Could not move those bookmarks."
+  },
+  "movedTo": {
+    "message": "Moved $COUNT$ to $FOLDER$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "folder": {
+        "content": "$2"
+      }
+    }
+  },
+  "typePhrase": {
+    "message": "Type a phrase you remember."
+  },
+  "typePhraseSub": {
+    "message": "Search runs over the text of every saved page, not just the title."
+  },
+  "noMatches": {
+    "message": "no matches"
+  },
+  "noPageMentions": {
+    "message": "No saved page mentions that."
+  },
+  "noPageMentionsSub": {
+    "message": "Only pages saved while indexing was on have their text. New bookmarks get indexed as you save them."
+  },
+  "matchesInPages": {
+    "message": "$MATCHES$ in $PAGES$",
+    "placeholders": {
+      "matches": {
+        "content": "$1"
+      },
+      "pages": {
+        "content": "$2"
+      }
+    }
+  },
+  "forgetSavedSearch": {
+    "message": "Forget the saved search $QUERY$",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "pagesSaved": {
+    "message": "pages saved"
+  },
+  "sites": {
+    "message": "sites"
+  },
+  "topicsInUse": {
+    "message": "topics in use"
+  },
+  "pagesSearchable": {
+    "message": "pages searchable"
+  },
+  "age_week": {
+    "message": "Last 7 days"
+  },
+  "age_month": {
+    "message": "8 to 30 days"
+  },
+  "age_quarter": {
+    "message": "31 to 90 days"
+  },
+  "age_year": {
+    "message": "91 days to a year"
+  },
+  "age_older": {
+    "message": "Over a year"
+  },
+  "noSitesYet": {
+    "message": "No sites yet."
+  },
+  "savePageShows": {
+    "message": "Save a page and it shows up here."
+  },
+  "noTopicsYet": {
+    "message": "No topics yet."
+  },
+  "runSortFills": {
+    "message": "Run \"Sort my existing bookmarks now\" and this fills in."
+  },
+  "overAYear": {
+    "message": "$COUNT$ of these were saved over a year ago.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingOverYear": {
+    "message": "Nothing here is over a year old."
+  },
+  "pagesDidNotIndex": {
+    "message": "$COUNT$ did not index; the search view lists them with the reason.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingToExport": {
+    "message": "There is nothing to export yet."
+  },
+  "exportedJson": {
+    "message": "Exported $COUNT$ as JSON, with tags and notes.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportedHtml": {
+    "message": "Exported $COUNT$ as a bookmarks file.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotReadFile": {
+    "message": "Could not read that file."
+  },
+  "loadExtensionImport": {
+    "message": "Load the extension to import bookmarks."
+  },
+  "couldNotAddBookmarks": {
+    "message": "Could not add those bookmarks."
+  },
+  "tagsNotesNotRestored": {
+    "message": "Bookmarks processed, but tags and notes could not be restored."
+  },
+  "importResult": {
+    "message": "Added $ADDED$, skipped $SKIPPED$ already here.",
+    "placeholders": {
+      "added": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "savedThatSearch": {
+    "message": "Saved that search."
+  },
+  "indexedNote": {
+    "message": "$INDEXED$ of $TOTAL$ bookmarks indexed.",
+    "placeholders": {
+      "indexed": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "pagesSearchableCount": {
+    "message": "$COUNT$ searchable",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "andMore": {
+    "message": "and $COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "lookingDuplicates": {
+    "message": "Looking for duplicates…"
+  },
+  "couldNotReadBookmarks": {
+    "message": "Could not read your bookmarks."
+  },
+  "tryAgainMoment": {
+    "message": "Try again in a moment."
+  },
+  "duplicatesCount": {
+    "message": "$PAGES$, $COPIES$ copies",
+    "placeholders": {
+      "pages": {
+        "content": "$1"
+      },
+      "copies": {
+        "content": "$2"
+      }
+    }
+  },
+  "noDuplicates": {
+    "message": "No duplicates."
+  },
+  "noDuplicatesSub": {
+    "message": "Every saved page is in your bookmarks once. Save the same page twice and it will show up here."
+  },
+  "copies": {
+    "message": "$COUNT$ copies",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "firstSaved": {
+    "message": "First saved $AGE$",
+    "placeholders": {
+      "age": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedAge": {
+    "message": "Saved $AGE$",
+    "placeholders": {
+      "age": {
+        "content": "$1"
+      }
+    }
+  },
+  "readingTree": {
+    "message": "Reading your bookmark tree…"
+  },
+  "topicsCount": {
+    "message": "$FOLDERS$, $BOOKMARKS$",
+    "placeholders": {
+      "folders": {
+        "content": "$1"
+      },
+      "bookmarks": {
+        "content": "$2"
+      }
+    }
+  },
+  "noSortedTopics": {
+    "message": "No sorted topics yet."
+  },
+  "noSortedTopicsSub": {
+    "message": "Save a bookmark and it lands here automatically, or sort the ones you already have below."
+  },
+  "needsExtension": {
+    "message": "Needs the extension loaded in a browser."
+  },
+  "confirmSortAll": {
+    "message": "Sort all existing bookmarks into topic folders? Bookmarks stay yours; they just move into an \"Auto-sorted\" folder you can undo."
+  },
+  "sortingWait": {
+    "message": "Sorting… this walks every bookmark, so give it a moment on a large library."
+  },
+  "sortingFailed": {
+    "message": "Sorting failed: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "failed": {
+    "message": "Failed: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "sortedOf": {
+    "message": "Sorted $MOVED$ of $TOTAL$ bookmarks",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "alreadyRightFolder": {
+    "message": "$COUNT$ were already in the right folder",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchedNoRule": {
+    "message": "$COUNT$ matched no rule and stayed where they were",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotBeMoved": {
+    "message": "$COUNT$ could not be moved",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmFileBySite": {
+    "message": "File the bookmarks that matched no rule into folders by site? Sites with a single bookmark go to Misc."
+  },
+  "filingBySite": {
+    "message": "Filing the rest by site…"
+  },
+  "filedRest": {
+    "message": "Filed $MOVED$ of $CONSIDERED$ remaining bookmarks into $SITES$ site folders.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "considered": {
+        "content": "$2"
+      },
+      "sites": {
+        "content": "$3"
+      }
+    }
+  },
+  "switchToLight": {
+    "message": "Switch to the light theme"
+  },
+  "switchToDark": {
+    "message": "Switch to the dark theme"
+  },
+  "cmdForgotten": {
+    "message": "Go to Forgotten"
+  },
+  "cmdSearch": {
+    "message": "Search inside saved pages"
+  },
+  "cmdTopics": {
+    "message": "Go to Topics"
+  },
+  "cmdDuplicates": {
+    "message": "Show duplicate bookmarks"
+  },
+  "cmdTransfer": {
+    "message": "Import or export bookmarks"
+  },
+  "cmdInsights": {
+    "message": "Show insights about my shelf"
+  },
+  "cmdSort": {
+    "message": "Sort my existing bookmarks now"
+  },
+  "cmdIndex": {
+    "message": "Index my saved pages now"
+  },
+  "cmdTheme": {
+    "message": "Switch between light and dark"
+  },
+  "cmdSettings": {
+    "message": "Open settings"
+  },
+  "hintView": {
+    "message": "View"
+  },
+  "hintAction": {
+    "message": "Action"
+  },
+  "hintTheme": {
+    "message": "Theme"
+  },
+  "hintPage": {
+    "message": "Page"
+  },
+  "nothingMatches": {
+    "message": "Nothing matches that."
+  },
+  "selectedCount": {
+    "message": "$COUNT$ selected",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cannotUndo": {
+    "message": "This cannot be undone."
+  },
+  "confirmRemoveLine": {
+    "message": "$NAMES$$TAIL$. This cannot be undone.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "tail": {
+        "content": "$2"
+      }
+    }
+  },
+  "andMoreTail": {
+    "message": " and $COUNT$ more",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownOfTotal": {
+    "message": "$SHOWN$ of $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "today": {
+    "message": "today"
+  },
+  "dayAgo": {
+    "message": "1 day ago"
+  },
+  "daysAgo": {
+    "message": "$COUNT$ days ago",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "monthAgo": {
+    "message": "1 month ago"
+  },
+  "monthsAgo": {
+    "message": "$COUNT$ months ago",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "yearAgo": {
+    "message": "1 year ago"
+  },
+  "yearsAgo": {
+    "message": "$COUNT$ years ago",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}
