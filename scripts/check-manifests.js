@@ -42,6 +42,20 @@ for (const file of files) {
     if (page && !fs.existsSync(path.join(root, page))) fail(file + ' points at a missing page: ' + page);
   }
 
+  if (!data.default_locale) fail(file + ' has no default_locale');
+  else {
+    const messagesFile = path.join(root, '_locales', data.default_locale, 'messages.json');
+    if (!fs.existsSync(messagesFile)) fail(file + ' default_locale has no messages: ' + messagesFile);
+    else {
+      const messages = JSON.parse(fs.readFileSync(messagesFile, 'utf8'));
+      for (const field of ['name', 'description']) {
+        const ref = String(data[field] || '').match(/^__MSG_(\w+)__$/);
+        if (!ref) fail(file + ' ' + field + ' is not a __MSG_ reference');
+        else if (!messages[ref[1]]) fail(file + ' ' + field + ' message missing: ' + ref[1]);
+      }
+    }
+  }
+
   const bg = data.background || {};
   for (const script of [bg.service_worker].concat(bg.scripts || [])) {
     if (script && !fs.existsSync(path.join(root, script))) {

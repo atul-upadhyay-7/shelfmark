@@ -22,6 +22,9 @@ const RUNTIME_FILES = [
 
 function runtimeFiles() {
   const files = [...RUNTIME_FILES];
+  for (const locale of fs.readdirSync(path.join(ROOT, '_locales'))) {
+    files.push(path.posix.join('_locales', locale, 'messages.json'));
+  }
   for (const dir of ['lib', 'icons']) {
     for (const name of fs.readdirSync(path.join(ROOT, dir))) {
       if (dir === 'lib' && !name.endsWith('.js')) continue;
@@ -37,7 +40,13 @@ function runtimeFiles() {
 function manifestFor(target) {
   const source = target === 'firefox' ? 'manifest.firefox.json' : 'manifest.json';
   const manifest = JSON.parse(fs.readFileSync(path.join(ROOT, source), 'utf8'));
-  const description = String(manifest.description || '');
+  let description = String(manifest.description || '');
+  const msgRef = description.match(/^__MSG_(\w+)__$/);
+  if (msgRef) {
+    const messages = JSON.parse(fs.readFileSync(
+      path.join(ROOT, '_locales', manifest.default_locale || 'en', 'messages.json'), 'utf8'));
+    description = (messages[msgRef[1]] || {}).message || '';
+  }
   if (description.length > 132) {
     throw new Error(`${source}: description is ${description.length} characters, the Chrome Web Store limit is 132`);
   }
