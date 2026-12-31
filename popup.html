@@ -11,9 +11,9 @@
   <header class="bar">
     <div class="row">
       <img src="icons/icon48.png" width="20" height="20" alt="">
-      <h1 class="wordmark">Shelfmark</h1>
+      <h1 class="wordmark" data-i18n="appName">Shelfmark</h1>
     </div>
-    <button id="gear" class="iconbtn" title="Settings" aria-label="Settings">Settings</button>
+    <button id="gear" class="iconbtn" title="Settings" aria-label="Settings" data-i18n="settings" data-i18n-attr="title:settings;aria-label:settings">Settings</button>
   </header>
 
   <main>
@@ -21,15 +21,15 @@
     <div class="jsrow">
       <span class="tile" id="jsTile">S</span>
       <div class="jstext">
-        <span class="jslabel" id="jsLabel">Filed on save</span>
+        <span class="jslabel" id="jsLabel" data-i18n="filedOnSave">Filed on save</span>
         <span class="jstitle" id="jsTitle"></span>
         <span class="jsfolder" id="jsFolder"></span>
       </div>
     </div>
     <div class="jsactions">
-      <button id="jsOpen" class="primary" type="button">Open page</button>
-      <button id="jsUndo" type="button" hidden>Undo sort</button>
-      <button id="jsRules" class="ghost" type="button">Rules</button>
+      <button id="jsOpen" class="primary" type="button" data-i18n="openPage">Open page</button>
+      <button id="jsUndo" type="button" hidden data-i18n="undoSort">Undo sort</button>
+      <button id="jsRules" class="ghost" type="button" data-i18n="rules">Rules</button>
     </div>
   </section>
 
@@ -38,22 +38,23 @@
       <svg class="glyph" width="14" height="14" viewBox="0 0 16 16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6">
         <circle cx="7" cy="7" r="4.2"></circle><path d="M10.2 10.2 14 14" stroke-linecap="round"></path>
       </svg>
-      <input id="q" type="search" placeholder="Search titles and links" autocomplete="off" aria-label="Search bookmarks" aria-describedby="searchHint">
-      <button class="clear" id="qClear" type="button" aria-label="Clear the search" hidden>&times;</button>
+      <input id="q" type="search" placeholder="Search titles and links" autocomplete="off" aria-label="Search bookmarks" data-i18n-attr="placeholder:searchTitlesLinks;aria-label:searchBookmarks" aria-describedby="searchHint">
+      <button class="clear" id="qClear" type="button" aria-label="Clear the search" hidden data-i18n-attr="aria-label:clearSearch">&times;</button>
     </div>
-    <div id="searchHint" class="hint" hidden>Press Enter to search inside saved pages</div>
+    <div id="searchHint" class="hint" hidden data-i18n="searchHint">Press Enter to search inside saved pages</div>
   </div>
-  <ul id="results" class="results" hidden aria-label="Matching bookmarks"></ul>
+  <ul id="results" class="results" hidden aria-label="Matching bookmarks" data-i18n-attr="aria-label:matchingBookmarks"></ul>
 
   <section id="forgottenSection" aria-labelledby="h-forgotten">
-    <h2 id="h-forgotten">Revisit a bookmark</h2>
+    <h2 id="h-forgotten" data-i18n="revisitBookmark">Revisit a bookmark</h2>
     <ul id="forgotten" class="minigrid"></ul>
-    <button id="openManager" class="linkbtn" type="button">Open bookmark manager &rarr;</button>
+    <button id="openManager" class="linkbtn" type="button" data-i18n="openManager">Open bookmark manager &rarr;</button>
   </section>
 
   </main>
   <footer id="stats" class="stats"></footer>
 
+  <script src="lib/i18n.js"></script>
   <script src="lib/theme.js"></script>
   <script src="lib/compat.js"></script>
   <script src="lib/remind.js"></script>

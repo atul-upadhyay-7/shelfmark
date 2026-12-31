@@ -6,6 +6,13 @@ All notable changes to Shelfmark are recorded here. The format follows
 
 ## [Unreleased]
 
+### Added
+
+- Internationalisation: manager and popup strings now go through a single
+  `chrome.i18n` lookup (`lib/i18n.js`) with English fallback, the manifests
+  use `__MSG_` name/description with `default_locale: en`, and Arabic (`ar`)
+  ships as the first translation.
+
 ## [0.3.0] - 2026-12-15
 
 ### Added

@@ -3,6 +3,8 @@
   const hasApi = S.hasApi;
 
   const $ = function (id) { return document.getElementById(id); };
+  const t = S.i18n.t;
+  S.i18n.apply(document);
   const q = $('q'), results = $('results'), hint = $('searchHint');
   const forgottenList = $('forgotten'), stats = $('stats');
 
@@ -43,15 +45,15 @@
     const folder = $('jsFolder');
     folder.textContent = '';
     if (rec.folder) {
-      folder.appendChild(document.createTextNode('Filed into Auto-sorted / '));
+      folder.appendChild(document.createTextNode(t('filedInto')));
       const b = document.createElement('span');
       b.className = 'mono';
       b.textContent = rec.folder;
       folder.appendChild(b);
     } else {
-      folder.textContent = 'Left where you saved it';
+      folder.textContent = t('leftWhereSaved');
     }
-    $('jsLabel').textContent = rec.folder ? 'Filed on save' : 'Saved';
+    $('jsLabel').textContent = rec.folder ? t('filedOnSave') : t('saved');
     $('jsUndo').hidden = !(rec.folder && rec.parentId);
     $('justSaved').hidden = false;
   }
@@ -76,8 +78,8 @@
     if (!hasApi) { $('jsUndo').hidden = true; return; }
     try {
       await S.p(S.api.runtime.sendMessage, { type: 'undoSort', id: rec.id, parentId: rec.parentId });
-      $('jsFolder').textContent = 'Back in its original folder';
-      $('jsLabel').textContent = 'Sort undone';
+      $('jsFolder').textContent = t('backOriginalFolder');
+      $('jsLabel').textContent = t('sortUndone');
       $('jsUndo').hidden = true;
     } catch (e) { /* the bookmark may already be gone; leave the button */ }
   });
@@ -181,7 +183,7 @@
     if (!items.length) {
       const li = document.createElement('li');
       li.className = 'none';
-      li.textContent = 'Nothing forgotten. Every saved page has been opened.';
+      li.textContent = t('nothingForgottenPopup');
       forgottenList.appendChild(li);
       return;
     }
@@ -189,7 +191,7 @@
       const li = document.createElement('li');
       const button = document.createElement('button');
       button.type = 'button';
-      button.setAttribute('aria-label', 'Open ' + (b.title || b.url));
+      button.setAttribute('aria-label', t('openItem', [b.title || b.url]));
       const t = document.createElement('span'); t.className = 't'; t.textContent = b.title || b.url;
       const age = document.createElement('span'); age.className = 'age';
       age.textContent = S.remind.ageLabel(b.dateAdded);
@@ -205,12 +207,12 @@
       try {
         const res = await S.p(S.api.runtime.sendMessage, { type: 'getState' });
         if (res && !res.error) {
-          stats.textContent = res.indexed + ' of ' + res.totalBookmarks + ' pages searchable \u00b7 Auto-sort ' + (res.settings.autoOrganize ? 'on' : 'off');
+          stats.textContent = t('popupStats', [res.indexed, res.totalBookmarks, t(res.settings.autoOrganize ? 'on' : 'off')]);
           return;
         }
       } catch (e) {}
     }
-    stats.textContent = window.ShelfmarkDemo.pages.length + ' of ' + window.ShelfmarkDemo.bookmarks.length + ' pages searchable \u00b7 Auto-sort on';
+    stats.textContent = t('popupStats', [window.ShelfmarkDemo.pages.length, window.ShelfmarkDemo.bookmarks.length, t('on')]);
   }
 
   $('gear').addEventListener('click', function () {

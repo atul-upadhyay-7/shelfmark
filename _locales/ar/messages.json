@@ -1,0 +1,894 @@
+{
+  "appName": {
+    "message": "Shelfmark"
+  },
+  "appDescription": {
+    "message": "يفرز العلامات المرجعية الجديدة في مجلدات حسب الموضوع، ويذكّرك بالصفحات التي لم تفتحها، ويبحث داخلها. كل ذلك محليًا."
+  },
+  "settings": {
+    "message": "الإعدادات"
+  },
+  "filedOnSave": {
+    "message": "تم الفرز عند الحفظ"
+  },
+  "saved": {
+    "message": "تم الحفظ"
+  },
+  "openPage": {
+    "message": "فتح الصفحة"
+  },
+  "undoSort": {
+    "message": "التراجع عن الفرز"
+  },
+  "rules": {
+    "message": "القواعد"
+  },
+  "searchTitlesLinks": {
+    "message": "ابحث في العناوين والروابط"
+  },
+  "searchBookmarks": {
+    "message": "ابحث في العلامات المرجعية"
+  },
+  "clearSearch": {
+    "message": "مسح البحث"
+  },
+  "searchHint": {
+    "message": "اضغط Enter للبحث داخل الصفحات المحفوظة"
+  },
+  "matchingBookmarks": {
+    "message": "العلامات المرجعية المطابقة"
+  },
+  "revisitBookmark": {
+    "message": "أعد زيارة علامة مرجعية"
+  },
+  "openManager": {
+    "message": "فتح مدير العلامات المرجعية ←"
+  },
+  "filedInto": {
+    "message": "تم الفرز في الفرز التلقائي / "
+  },
+  "leftWhereSaved": {
+    "message": "تُركت حيث حفظتها"
+  },
+  "backOriginalFolder": {
+    "message": "عادت إلى مجلدها الأصلي"
+  },
+  "sortUndone": {
+    "message": "تم التراجع عن الفرز"
+  },
+  "nothingForgottenPopup": {
+    "message": "لا شيء منسي. تم فتح كل صفحة محفوظة."
+  },
+  "openItem": {
+    "message": "فتح $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupStats": {
+    "message": "$INDEXED$ من $TOTAL$ صفحة قابلة للبحث · الفرز التلقائي $STATE$",
+    "placeholders": {
+      "indexed": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      },
+      "state": {
+        "content": "$3"
+      }
+    }
+  },
+  "on": {
+    "message": "مفعّل"
+  },
+  "off": {
+    "message": "متوقف"
+  },
+  "skipToBookmarks": {
+    "message": "تخطَّ إلى علاماتك المرجعية"
+  },
+  "views": {
+    "message": "العروض"
+  },
+  "library": {
+    "message": "المكتبة"
+  },
+  "forgotten": {
+    "message": "المنسية"
+  },
+  "searchPages": {
+    "message": "البحث في الصفحات"
+  },
+  "topics": {
+    "message": "المواضيع"
+  },
+  "topic": {
+    "message": "موضوع"
+  },
+  "manage": {
+    "message": "إدارة"
+  },
+  "duplicates": {
+    "message": "المكررة"
+  },
+  "transfer": {
+    "message": "النقل"
+  },
+  "insights": {
+    "message": "الرؤى"
+  },
+  "sideHint": {
+    "message": "/ للبحث · ↑↓ للتنقل"
+  },
+  "findBookmarkCommand": {
+    "message": "ابحث عن علامة مرجعية أو أمر"
+  },
+  "switchLightDark": {
+    "message": "التبديل بين الفاتح والداكن"
+  },
+  "lightOrDark": {
+    "message": "فاتح أو داكن"
+  },
+  "statSaved": {
+    "message": "محفوظة"
+  },
+  "statSearchable": {
+    "message": "قابلة للبحث"
+  },
+  "statForgotten": {
+    "message": "منسية"
+  },
+  "rediscover": {
+    "message": "أعد اكتشاف علاماتك المرجعية"
+  },
+  "rediscoverSub": {
+    "message": "صفحات محفوظة لم تعد إليها بعد، الأقدم أولًا."
+  },
+  "filterByAge": {
+    "message": "التصفية حسب العمر"
+  },
+  "all": {
+    "message": "الكل"
+  },
+  "days30": {
+    "message": "30+ يومًا"
+  },
+  "days90": {
+    "message": "90+ يومًا"
+  },
+  "selectAll": {
+    "message": "تحديد الكل"
+  },
+  "filterTitleSite": {
+    "message": "التصفية حسب العنوان أو الموقع"
+  },
+  "filterSavedPages": {
+    "message": "تصفية الصفحات المحفوظة"
+  },
+  "clearFilter": {
+    "message": "مسح التصفية"
+  },
+  "selectedBookmarks": {
+    "message": "العلامات المرجعية المحددة"
+  },
+  "folderToMove": {
+    "message": "المجلد لنقل العلامات المحددة إليه"
+  },
+  "move": {
+    "message": "نقل"
+  },
+  "remove": {
+    "message": "إزالة"
+  },
+  "clear": {
+    "message": "مسح"
+  },
+  "removeThem": {
+    "message": "إزالتها"
+  },
+  "keepThem": {
+    "message": "الاحتفاظ بها"
+  },
+  "filterByTag": {
+    "message": "التصفية حسب الوسم"
+  },
+  "insightsSub": {
+    "message": "ممّا يتكوّن الرف، محسوبًا من علاماتك المرجعية."
+  },
+  "howOldSaves": {
+    "message": "عمر المحفوظات"
+  },
+  "sitesSaveMost": {
+    "message": "المواقع التي تحفظها أكثر"
+  },
+  "importExport": {
+    "message": "الاستيراد والتصدير"
+  },
+  "transferSub": {
+    "message": "صدّر علاماتك إلى ملف أو استوردها من متصفح آخر. يُقرأ الملف على هذا الجهاز. قد يجلب Shelfmark الصفحات المستوردة للبحث."
+  },
+  "export": {
+    "message": "تصدير"
+  },
+  "exportSub": {
+    "message": "يشمل JSON العلامات والوسوم والملاحظات. يصدّر HTML العلامات فقط للاستخدام في متصفحات أخرى. يصدّر كلا التنسيقين صفًا لكل عنوان دون مجلدات."
+  },
+  "exportJson": {
+    "message": "التصدير بصيغة JSON"
+  },
+  "exportHtml": {
+    "message": "التصدير بصيغة HTML"
+  },
+  "import": {
+    "message": "استيراد"
+  },
+  "importSub": {
+    "message": "استورد نسخة Shelfmark الاحتياطية بصيغة JSON أو ملف علامات HTML. لا تُضاف العناوين الموجودة مجددًا. يدمج JSON الوسوم ويملأ الملاحظات الفارغة فقط."
+  },
+  "chooseBookmarksFile": {
+    "message": "اختر ملف علامات مرجعية"
+  },
+  "searchInsidePages": {
+    "message": "البحث داخل الصفحات"
+  },
+  "searchSub": {
+    "message": "يبحث في النص الفعلي للصفحات التي حفظتها، وليس العناوين فقط."
+  },
+  "searchPlaceholder": {
+    "message": "جرّب عبارة تتذكرها من الصفحة"
+  },
+  "searchInsideSaved": {
+    "message": "البحث داخل الصفحات المحفوظة"
+  },
+  "saveThisSearch": {
+    "message": "حفظ هذا البحث"
+  },
+  "savedSearches": {
+    "message": "عمليات البحث المحفوظة"
+  },
+  "topicsSub": {
+    "message": "تُفرز العلامات الجديدة هنا تلقائيًا، داخل مجلد «الفرز التلقائي» في العلامات الأخرى."
+  },
+  "sortExistingNow": {
+    "message": "فرز علاماتي الحالية الآن"
+  },
+  "sortRestBySite": {
+    "message": "فرز الباقي حسب الموقع"
+  },
+  "duplicatesSub": {
+    "message": "الصفحة نفسها محفوظة أكثر من مرة. يُعدّ رابطان الصفحة نفسها إذا اختلفا فقط في http أو https أو www. أو شرطة مائلة أخيرة أو #قسم أو معامل تتبع مثل utm_source."
+  },
+  "searchAndCommands": {
+    "message": "البحث والأوامر"
+  },
+  "searchBookmarksCommands": {
+    "message": "ابحث في العلامات والأوامر"
+  },
+  "palettePlaceholder": {
+    "message": "ابحث في العلامات، أو اكتب أمرًا"
+  },
+  "results": {
+    "message": "النتائج"
+  },
+  "paletteFoot": {
+    "message": "↑↓ للتنقل · ⏎ للفتح · esc للإغلاق"
+  },
+  "search": {
+    "message": "بحث"
+  },
+  "page": {
+    "message": "صفحة"
+  },
+  "pages": {
+    "message": "صفحات"
+  },
+  "bookmark": {
+    "message": "علامة مرجعية"
+  },
+  "bookmarks": {
+    "message": "علامات مرجعية"
+  },
+  "match": {
+    "message": "نتيجة"
+  },
+  "matches": {
+    "message": "نتائج"
+  },
+  "folder": {
+    "message": "مجلد"
+  },
+  "folders": {
+    "message": "مجلدات"
+  },
+  "thisBookmark": {
+    "message": "هذه العلامة"
+  },
+  "selectItem": {
+    "message": "تحديد $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeTag": {
+    "message": "إزالة الوسم $TAG$",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      }
+    }
+  },
+  "removeTagFrom": {
+    "message": "إزالة الوسم $TAG$ من $TITLE$",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      },
+      "title": {
+        "content": "$2"
+      }
+    }
+  },
+  "open": {
+    "message": "فتح"
+  },
+  "done": {
+    "message": "تم"
+  },
+  "markOpened": {
+    "message": "وضع علامة كمفتوحة: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "tag": {
+    "message": "وسم"
+  },
+  "tagName": {
+    "message": "اسم الوسم"
+  },
+  "tagItem": {
+    "message": "وسم $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "note": {
+    "message": "ملاحظة"
+  },
+  "whySave": {
+    "message": "لماذا حفظت هذا؟"
+  },
+  "noteOn": {
+    "message": "ملاحظة على $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "saveNote": {
+    "message": "حفظ الملاحظة"
+  },
+  "cancel": {
+    "message": "إلغاء"
+  },
+  "removeBookmark": {
+    "message": "إزالة العلامة: $TITLE$",
+    "placeholders": {
+      "title": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingForgotten": {
+    "message": "لا شيء منسي."
+  },
+  "nothingForgottenSub": {
+    "message": "تم فتح كل صفحة حفظتها مرة على الأقل. احفظ شيئًا جديدًا وسيظهر هنا بعد بقائه فترة."
+  },
+  "nothingMatchesFilter": {
+    "message": "لا شيء يطابق هذا المرشح."
+  },
+  "tryAllClear": {
+    "message": "جرّب «الكل»، أو امسح مرشح النص."
+  },
+  "readingShelf": {
+    "message": "جارٍ قراءة رفّك…"
+  },
+  "noteRemoved": {
+    "message": "تمت إزالة الملاحظة."
+  },
+  "noteSaved": {
+    "message": "تم حفظ الملاحظة."
+  },
+  "taggedWith": {
+    "message": "تم الوسم بـ $TAG$.",
+    "placeholders": {
+      "tag": {
+        "content": "$1"
+      }
+    }
+  },
+  "noFoldersYet": {
+    "message": "لا مجلدات بعد"
+  },
+  "couldNotRemoveSelected": {
+    "message": "تعذّرت إزالة العلامات المحددة. لم يتغيّر شيء."
+  },
+  "removedCount": {
+    "message": "تمت إزالة $COUNT$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotConfirmRemoved": {
+    "message": "تعذّر تأكيد العلامات التي أُزيلت. أعد فتح هذا العرض للتحقق."
+  },
+  "couldNotMove": {
+    "message": "تعذّر نقل تلك العلامات."
+  },
+  "movedTo": {
+    "message": "تم نقل $COUNT$ إلى $FOLDER$.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      },
+      "folder": {
+        "content": "$2"
+      }
+    }
+  },
+  "typePhrase": {
+    "message": "اكتب عبارة تتذكرها."
+  },
+  "typePhraseSub": {
+    "message": "يبحث في نص كل صفحة محفوظة، وليس العنوان فقط."
+  },
+  "noMatches": {
+    "message": "لا نتائج"
+  },
+  "noPageMentions": {
+    "message": "لا صفحة محفوظة تذكر ذلك."
+  },
+  "noPageMentionsSub": {
+    "message": "الصفحات المحفوظة أثناء تفعيل الفهرسة فقط لها نص. تُفهرس العلامات الجديدة عند حفظها."
+  },
+  "matchesInPages": {
+    "message": "$MATCHES$ في $PAGES$",
+    "placeholders": {
+      "matches": {
+        "content": "$1"
+      },
+      "pages": {
+        "content": "$2"
+      }
+    }
+  },
+  "forgetSavedSearch": {
+    "message": "نسيان البحث المحفوظ $QUERY$",
+    "placeholders": {
+      "query": {
+        "content": "$1"
+      }
+    }
+  },
+  "pagesSaved": {
+    "message": "صفحات محفوظة"
+  },
+  "sites": {
+    "message": "مواقع"
+  },
+  "topicsInUse": {
+    "message": "مواضيع مستخدمة"
+  },
+  "pagesSearchable": {
+    "message": "صفحات قابلة للبحث"
+  },
+  "age_week": {
+    "message": "آخر 7 أيام"
+  },
+  "age_month": {
+    "message": "من 8 إلى 30 يومًا"
+  },
+  "age_quarter": {
+    "message": "من 31 إلى 90 يومًا"
+  },
+  "age_year": {
+    "message": "من 91 يومًا إلى سنة"
+  },
+  "age_older": {
+    "message": "أكثر من سنة"
+  },
+  "noSitesYet": {
+    "message": "لا مواقع بعد."
+  },
+  "savePageShows": {
+    "message": "احفظ صفحة وستظهر هنا."
+  },
+  "noTopicsYet": {
+    "message": "لا مواضيع بعد."
+  },
+  "runSortFills": {
+    "message": "شغّل «فرز علاماتي الحالية الآن» وسيُملأ هذا."
+  },
+  "overAYear": {
+    "message": "حُفظ $COUNT$ من هذه قبل أكثر من سنة.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingOverYear": {
+    "message": "لا شيء هنا عمره أكثر من سنة."
+  },
+  "pagesDidNotIndex": {
+    "message": "لم تُفهرس $COUNT$؛ يعرضها عرض البحث مع السبب.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "nothingToExport": {
+    "message": "لا شيء لتصديره بعد."
+  },
+  "exportedJson": {
+    "message": "تم تصدير $COUNT$ بصيغة JSON، مع الوسوم والملاحظات.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportedHtml": {
+    "message": "تم تصدير $COUNT$ كملف علامات مرجعية.",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotReadFile": {
+    "message": "تعذّرت قراءة ذلك الملف."
+  },
+  "loadExtensionImport": {
+    "message": "حمّل الإضافة لاستيراد العلامات."
+  },
+  "couldNotAddBookmarks": {
+    "message": "تعذّرت إضافة تلك العلامات."
+  },
+  "tagsNotesNotRestored": {
+    "message": "تمت معالجة العلامات، لكن تعذّرت استعادة الوسوم والملاحظات."
+  },
+  "importResult": {
+    "message": "تمت إضافة $ADDED$، وتخطّي $SKIPPED$ موجودة هنا.",
+    "placeholders": {
+      "added": {
+        "content": "$1"
+      },
+      "skipped": {
+        "content": "$2"
+      }
+    }
+  },
+  "savedThatSearch": {
+    "message": "تم حفظ ذلك البحث."
+  },
+  "indexedNote": {
+    "message": "تمت فهرسة $INDEXED$ من $TOTAL$ علامة.",
+    "placeholders": {
+      "indexed": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "pagesSearchableCount": {
+    "message": "$COUNT$ قابلة للبحث",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "andMore": {
+    "message": "و$COUNT$ أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "lookingDuplicates": {
+    "message": "جارٍ البحث عن المكررة…"
+  },
+  "couldNotReadBookmarks": {
+    "message": "تعذّرت قراءة علاماتك المرجعية."
+  },
+  "tryAgainMoment": {
+    "message": "حاول مجددًا بعد لحظة."
+  },
+  "duplicatesCount": {
+    "message": "$PAGES$، $COPIES$ نسخة",
+    "placeholders": {
+      "pages": {
+        "content": "$1"
+      },
+      "copies": {
+        "content": "$2"
+      }
+    }
+  },
+  "noDuplicates": {
+    "message": "لا مكررة."
+  },
+  "noDuplicatesSub": {
+    "message": "كل صفحة محفوظة موجودة مرة واحدة. احفظ الصفحة نفسها مرتين وستظهر هنا."
+  },
+  "copies": {
+    "message": "$COUNT$ نسخة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "firstSaved": {
+    "message": "حُفظت أول مرة $AGE$",
+    "placeholders": {
+      "age": {
+        "content": "$1"
+      }
+    }
+  },
+  "savedAge": {
+    "message": "حُفظت $AGE$",
+    "placeholders": {
+      "age": {
+        "content": "$1"
+      }
+    }
+  },
+  "readingTree": {
+    "message": "جارٍ قراءة شجرة علاماتك…"
+  },
+  "topicsCount": {
+    "message": "$FOLDERS$، $BOOKMARKS$",
+    "placeholders": {
+      "folders": {
+        "content": "$1"
+      },
+      "bookmarks": {
+        "content": "$2"
+      }
+    }
+  },
+  "noSortedTopics": {
+    "message": "لا مواضيع مفروزة بعد."
+  },
+  "noSortedTopicsSub": {
+    "message": "احفظ علامة وستصل هنا تلقائيًا، أو افرز ما لديك أدناه."
+  },
+  "needsExtension": {
+    "message": "يحتاج تحميل الإضافة في متصفح."
+  },
+  "confirmSortAll": {
+    "message": "فرز كل العلامات الحالية في مجلدات مواضيع؟ تبقى العلامات لك؛ تنتقل فقط إلى مجلد «الفرز التلقائي» يمكنك التراجع عنه."
+  },
+  "sortingWait": {
+    "message": "جارٍ الفرز… يمرّ على كل علامة، فامنحه لحظة في المكتبات الكبيرة."
+  },
+  "sortingFailed": {
+    "message": "فشل الفرز: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "failed": {
+    "message": "فشل: $ERROR$",
+    "placeholders": {
+      "error": {
+        "content": "$1"
+      }
+    }
+  },
+  "sortedOf": {
+    "message": "تم فرز $MOVED$ من $TOTAL$ علامة",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "alreadyRightFolder": {
+    "message": "كان $COUNT$ في المجلد الصحيح بالفعل",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "matchedNoRule": {
+    "message": "لم يطابق $COUNT$ أي قاعدة وبقي حيث كان",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "couldNotBeMoved": {
+    "message": "تعذّر نقل $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "confirmFileBySite": {
+    "message": "وضع العلامات التي لم تطابق قاعدة في مجلدات حسب الموقع؟ المواقع بعلامة واحدة تذهب إلى «أخرى»."
+  },
+  "filingBySite": {
+    "message": "جارٍ وضع الباقي حسب الموقع…"
+  },
+  "filedRest": {
+    "message": "تم وضع $MOVED$ من $CONSIDERED$ علامة متبقية في $SITES$ مجلد موقع.",
+    "placeholders": {
+      "moved": {
+        "content": "$1"
+      },
+      "considered": {
+        "content": "$2"
+      },
+      "sites": {
+        "content": "$3"
+      }
+    }
+  },
+  "switchToLight": {
+    "message": "التبديل إلى المظهر الفاتح"
+  },
+  "switchToDark": {
+    "message": "التبديل إلى المظهر الداكن"
+  },
+  "cmdForgotten": {
+    "message": "الانتقال إلى المنسية"
+  },
+  "cmdSearch": {
+    "message": "البحث داخل الصفحات المحفوظة"
+  },
+  "cmdTopics": {
+    "message": "الانتقال إلى المواضيع"
+  },
+  "cmdDuplicates": {
+    "message": "عرض العلامات المكررة"
+  },
+  "cmdTransfer": {
+    "message": "استيراد أو تصدير العلامات"
+  },
+  "cmdInsights": {
+    "message": "عرض رؤى عن رفّي"
+  },
+  "cmdSort": {
+    "message": "فرز علاماتي الحالية الآن"
+  },
+  "cmdIndex": {
+    "message": "فهرسة صفحاتي المحفوظة الآن"
+  },
+  "cmdTheme": {
+    "message": "التبديل بين الفاتح والداكن"
+  },
+  "cmdSettings": {
+    "message": "فتح الإعدادات"
+  },
+  "hintView": {
+    "message": "عرض"
+  },
+  "hintAction": {
+    "message": "إجراء"
+  },
+  "hintTheme": {
+    "message": "المظهر"
+  },
+  "hintPage": {
+    "message": "صفحة"
+  },
+  "nothingMatches": {
+    "message": "لا شيء يطابق ذلك."
+  },
+  "selectedCount": {
+    "message": "تم تحديد $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "cannotUndo": {
+    "message": "لا يمكن التراجع عن هذا."
+  },
+  "confirmRemoveLine": {
+    "message": "$NAMES$$TAIL$. لا يمكن التراجع عن هذا.",
+    "placeholders": {
+      "names": {
+        "content": "$1"
+      },
+      "tail": {
+        "content": "$2"
+      }
+    }
+  },
+  "andMoreTail": {
+    "message": " و$COUNT$ أخرى",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "shownOfTotal": {
+    "message": "$SHOWN$ من $TOTAL$",
+    "placeholders": {
+      "shown": {
+        "content": "$1"
+      },
+      "total": {
+        "content": "$2"
+      }
+    }
+  },
+  "today": {
+    "message": "اليوم"
+  },
+  "dayAgo": {
+    "message": "قبل يوم"
+  },
+  "daysAgo": {
+    "message": "قبل $COUNT$ يومًا",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "monthAgo": {
+    "message": "قبل شهر"
+  },
+  "monthsAgo": {
+    "message": "قبل $COUNT$ شهرًا",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "yearAgo": {
+    "message": "قبل سنة"
+  },
+  "yearsAgo": {
+    "message": "قبل $COUNT$ سنة",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  }
+}
