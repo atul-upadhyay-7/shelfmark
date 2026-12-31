@@ -57,7 +57,8 @@ Built for people who read a lot and save more.
 ## What the listing needs that is not text
 
 - Screenshots at 1280x800: the manager with a real library, the search view with a
-  query typed, and the save popup. Store screenshots live in `docs/store/`.
+  query typed, and the save popup. Store screenshots are not in the repository
+  yet; create a `docs/store/` folder for them when they are taken.
 - Extension logo, 128x128 already in the package; Edge additionally wants 300x300.
 - Privacy policy URL: `https://atul-upadhyay-7.github.io/shelfmark/privacy.html`.
 - A contact email the store can use for review questions. This is his to choose;
