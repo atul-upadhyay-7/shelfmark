@@ -141,9 +141,9 @@
       autoOrganize: $('autoOrganize').checked,
       popupOnSave: $('popupOnSave').checked,
       remindersEnabled: $('remindersEnabled').checked,
-      staleDays: parseInt($('staleDays').value, 10) || 14,
-      reminderHour: Math.min(23, Math.max(0, parseInt($('reminderHour').value, 10) || 0)),
-      maxPerReminder: parseInt($('maxPerReminder').value, 10) || 5,
+      staleDays: S.remind.clampSetting($('staleDays').value, 1, 365, 14),
+      reminderHour: S.remind.clampSetting($('reminderHour').value, 0, 23, 0),
+      maxPerReminder: S.remind.clampSetting($('maxPerReminder').value, 1, 10, 5),
       rules: rules.filter(function (r) { return r.folder && ((r.domains && r.domains.length) || (r.keywords && r.keywords.length)); })
     };
     if (hasApi) {
