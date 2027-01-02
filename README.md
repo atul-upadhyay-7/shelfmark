@@ -17,15 +17,16 @@ small commits. It is rebuilt from GitHub by `npm run contributors`, which a
 scheduled workflow runs every day, so nobody has to keep it current by hand.
 
 <!-- contributors:start -->
-<p><a href="https://github.com/Vuap12" title="Vuap12"><img src="https://avatars.githubusercontent.com/u/180910092?v=4&s=64" width="40" height="40" alt="Vuap12"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a> <a href="https://github.com/Tejoshkumar" title="Tejoshkumar"><img src="https://avatars.githubusercontent.com/u/220753803?v=4&s=64" width="40" height="40" alt="Tejoshkumar"></a></p>
+<p><a href="https://github.com/merna112" title="merna112"><img src="https://avatars.githubusercontent.com/u/117816906?v=4&s=64" width="40" height="40" alt="merna112"></a> <a href="https://github.com/Vuap12" title="Vuap12"><img src="https://avatars.githubusercontent.com/u/180910092?v=4&s=64" width="40" height="40" alt="Vuap12"></a> <a href="https://github.com/Senthil455" title="Senthil455"><img src="https://avatars.githubusercontent.com/u/181909908?v=4&s=64" width="40" height="40" alt="Senthil455"></a> <a href="https://github.com/Tejoshkumar" title="Tejoshkumar"><img src="https://avatars.githubusercontent.com/u/220753803?v=4&s=64" width="40" height="40" alt="Tejoshkumar"></a></p>
 
 | Contributor | Merged pull requests | Commits | First merged pull request |
 | --- | --- | --- | --- |
+| [@merna112](https://github.com/merna112) | 2 | 8 | 2026-12-31 |
 | [@Vuap12](https://github.com/Vuap12) | 1 | 3 | 2026-12-29 |
 | [@Senthil455](https://github.com/Senthil455) | 1 | 1 | 2026-12-14 |
 | [@Tejoshkumar](https://github.com/Tejoshkumar) | 1 | 1 | 2026-12-29 |
 
-3 contributors, 3 merged pull requests and 5 commits between them. Sorted by merged pull requests, then commits.
+4 contributors, 5 merged pull requests and 13 commits between them. Sorted by merged pull requests, then commits.
 <!-- contributors:end -->
 
 Want your name here? The [good first issues](../../labels/good%20first%20issue)
